@@ -1,0 +1,314 @@
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Search, PenTool, CheckCircle2, Bookmark } from 'lucide-react';
+import { apiRequest } from '../api/client';
+import type { HanziChar } from '../types';
+import { useAuth } from '../context/AuthContext';
+import { AudioButton } from '../components/AudioButton';
+import { ToneText } from '../components/ToneText';
+import { HanziWriterPad } from '../components/HanziWriterPad';
+
+interface CharsResponse {
+  items: HanziChar[];
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}
+
+export function CharactersPage() {
+  const { user, openAuthModal } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [scope, setScope] = useState<'write3' | 'writeAll' | 'read3' | 'all'>('write3');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+
+  const [data, setData] = useState<CharsResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<HanziChar | null>(null);
+
+  const queryChar = searchParams.get('char');
+
+  useEffect(() => {
+    if (queryChar) {
+      apiRequest<{ character: HanziChar }>(`/characters/${encodeURIComponent(queryChar)}`)
+        .then((res) => setSelected(res.character))
+        .catch(() => {});
+    }
+  }, [queryChar]);
+
+  useEffect(() => {
+    setLoading(true);
+    const params = new URLSearchParams({ page: String(page), limit: '72' });
+    if (scope === 'write3') {
+      params.set('level', '3');
+      params.set('writingOnly', 'true');
+    } else if (scope === 'writeAll') {
+      params.set('level', 'all');
+      params.set('writingOnly', 'true');
+    } else if (scope === 'read3') {
+      params.set('level', '3');
+    } else {
+      params.set('level', 'all');
+    }
+    if (search.trim()) params.set('search', search.trim());
+
+    apiRequest<CharsResponse>(`/characters?${params.toString()}`)
+      .then((res) => {
+        setData(res);
+        if (!selected && !queryChar && res.items[0]) {
+          setSelected(res.items[0]);
+        }
+      })
+      .finally(() => setLoading(false));
+  }, [scope, search, page, user]);
+
+  const handleSelectChar = (c: HanziChar) => {
+    setSelected(c);
+    setSearchParams({ char: c.char }, { replace: true });
+  };
+
+  const handlePracticeComplete = async (ch: string) => {
+    if (!user) return;
+    const res = await apiRequest<{ practicedCount: number; quizPassed: boolean; mastered: boolean }>(
+      `/characters/${encodeURIComponent(ch)}/practice`,
+      { method: 'POST', body: { passedQuiz: true, mastered: true } }
+    );
+    setSelected((prev) => (prev && prev.char === ch ? { ...prev, ...res } : prev));
+    setData((prev) =>
+      prev ? { ...prev, items: prev.items.map((item) => (item.char === ch ? { ...item, ...res } : item)) } : prev
+    );
+  };
+
+  const handleToggleMastered = async () => {
+    if (!selected) return;
+    if (!user) {
+      openAuthModal();
+      return;
+    }
+    const next = !selected.mastered;
+    const res = await apiRequest<{ practicedCount: number; quizPassed: boolean; mastered: boolean }>(
+      `/characters/${encodeURIComponent(selected.char)}/practice`,
+      { method: 'POST', body: { mastered: next } }
+    );
+    setSelected((prev) => (prev ? { ...prev, ...res } : prev));
+    setData((prev) =>
+      prev
+        ? { ...prev, items: prev.items.map((item) => (item.char === selected.char ? { ...item, ...res } : item)) }
+        : prev
+    );
+  };
+
+  const handleToggleBookmark = async () => {
+    if (!selected) return;
+    if (!user) {
+      openAuthModal();
+      return;
+    }
+    const res = await apiRequest<{ bookmarked: boolean }>('/bookmarks/toggle', {
+      method: 'POST',
+      body: { itemType: 'char', itemId: selected.char },
+    });
+    setSelected((prev) => (prev ? { ...prev, bookmarked: res.bookmarked } : prev));
+    setData((prev) =>
+      prev
+        ? {
+            ...prev,
+            items: prev.items.map((item) =>
+              item.char === selected.char ? { ...item, bookmarked: res.bookmarked } : item
+            ),
+          }
+        : prev
+    );
+  };
+
+  return (
+    <div>
+      <div className="page-header">
+        <div>
+          <h1>Chữ Hán & Phòng tập viết chuẩn nét</h1>
+          <p className="page-subtitle">
+            Trọn bộ <strong>655 chữ Hán nhận đọc HSK 1–3</strong> và <strong>150 chữ Hán bắt buộc viết tay HSK 3 (chuẩn 3.0)</strong> với mô phỏng thứ tự nét & bảng vẽ kiểm tra trực tiếp trên ô chữ 米字格.
+          </p>
+        </div>
+      </div>
+
+      <div className="chip-row" style={{ marginBottom: 14 }}>
+        {(
+          [
+            ['write3', '150 chữ bắt buộc viết HSK 3'],
+            ['writeAll', '250 chữ luyện viết HSK 2–3'],
+            ['read3', '284 chữ nhận đọc mới HSK 3'],
+            ['all', 'Toàn bộ 655 chữ HSK 1–3'],
+          ] as const
+        ).map(([val, lbl]) => (
+          <button
+            key={val}
+            id={`char-scope-${val}`}
+            type="button"
+            className={`chip ${scope === val ? 'active' : ''}`}
+            onClick={() => {
+              setScope(val);
+              setPage(1);
+            }}
+          >
+            {lbl}
+          </button>
+        ))}
+      </div>
+
+      <div className="filter-bar">
+        <div className="search-box" style={{ maxWidth: 420 }}>
+          <Search size={17} />
+          <input
+            id="char-search-input"
+            className="input"
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setPage(1);
+            }}
+            placeholder="Tìm chữ Hán, Pinyin, bộ thủ hoặc từ ghép..."
+          />
+        </div>
+        <span className="text-muted" style={{ fontSize: '0.84rem' }}>
+          Hiển thị <strong>{data?.pagination.total ?? 0}</strong> chữ · Chấm xanh góc trên = đã luyện thuộc
+        </span>
+      </div>
+
+      <div className="chars-layout">
+        <div>
+          {loading ? (
+            <div className="surface surface-pad text-muted">Đang tải danh sách chữ Hán...</div>
+          ) : !data || data.items.length === 0 ? (
+            <div className="surface surface-pad text-muted">Không có chữ Hán nào khớp tìm kiếm.</div>
+          ) : (
+            <>
+              <div className="char-tile-grid">
+                {data.items.map((c) => (
+                  <button
+                    key={c.char}
+                    type="button"
+                    className={`char-tile ${selected?.char === c.char ? 'selected' : ''} ${c.mastered ? 'mastered' : ''}`}
+                    onClick={() => handleSelectChar(c)}
+                    title={`${c.char} (${c.pinyin.join(', ')}) - ${c.strokeCount} nét`}
+                  >
+                    <span className="char-tile-glyph">{c.char}</span>
+                    <span className="char-tile-py">{c.pinyin[0] || ''}</span>
+                  </button>
+                ))}
+              </div>
+
+              {data.pagination.totalPages > 1 && (
+                <div className="pagination">
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  >
+                    Trang trước
+                  </button>
+                  <span className="mono text-muted" style={{ fontSize: '0.84rem' }}>
+                    Trang {data.pagination.page}/{data.pagination.totalPages}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm"
+                    disabled={page >= data.pagination.totalPages}
+                    onClick={() => setPage((p) => p + 1)}
+                  >
+                    Trang tiếp
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Sticky Stroke Writing Studio */}
+        {selected && (
+          <aside className="stroke-studio" aria-label="Phòng tập viết chữ Hán">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+              <div>
+                <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 6 }}>
+                  <span className="badge badge-indigo">Nhận đọc HSK {selected.charLevel}</span>
+                  {selected.writingLevel && (
+                    <span className="badge badge-primary">
+                      <PenTool size={11} /> Viết HSK {selected.writingLevel}
+                    </span>
+                  )}
+                </div>
+                <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+                  <span className="hanzi-display" style={{ fontSize: '2.2rem' }}>{selected.char}</span>
+                  <ToneText pinyin={selected.pinyin.join(' / ')} className="vocab-pinyin" />
+                </div>
+                <div className="text-subtle" style={{ fontSize: '0.82rem', marginTop: 2 }}>
+                  Bộ thủ: <strong>{selected.radical || '—'}</strong> · <strong>{selected.strokeCount}</strong> nét
+                  {selected.practicedCount > 0 ? ` · Đã tập ${selected.practicedCount} lần` : ''}
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', gap: 5 }}>
+                <AudioButton text={selected.char} />
+                <button
+                  type="button"
+                  className={`btn-icon ${selected.bookmarked ? 'active' : ''}`}
+                  onClick={handleToggleBookmark}
+                  title="Lưu chữ này"
+                >
+                  <Bookmark size={16} fill={selected.bookmarked ? 'currentColor' : 'none'} />
+                </button>
+              </div>
+            </div>
+
+            <HanziWriterPad char={selected.char} onQuizComplete={handlePracticeComplete} />
+
+            <div style={{ display: 'flex', justifyContent: 'center', marginTop: 14 }}>
+              <button
+                id="char-master-btn"
+                type="button"
+                className={`chip ${selected.mastered ? 'active' : ''}`}
+                onClick={handleToggleMastered}
+              >
+                <CheckCircle2 size={14} />
+                <span>{selected.mastered ? 'Đã thuộc cách viết' : 'Đánh dấu đã viết thạo'}</span>
+              </button>
+            </div>
+
+            {selected.words.length > 0 && (
+              <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--border-subtle)' }}>
+                <div className="form-label" style={{ marginBottom: 8 }}>
+                  Từ vựng HSK chứa chữ “{selected.char}”
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                  {selected.words.slice(0, 5).map((rw) => (
+                    <div
+                      key={rw.id}
+                      style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        gap: 8,
+                        fontSize: '0.85rem',
+                        padding: '6px 9px',
+                        borderRadius: 'var(--radius-sm)',
+                        background: 'var(--bg-canvas)',
+                      }}
+                    >
+                      <div>
+                        <span className="hanzi" style={{ fontWeight: 600 }}>{rw.hanzi}</span>{' '}
+                        <span className="text-muted">({rw.pinyin})</span>
+                      </div>
+                      <span className="text-secondary" style={{ textAlign: 'right', fontSize: '0.82rem' }}>
+                        {rw.vi.split(';')[0]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        )}
+      </div>
+    </div>
+  );
+}

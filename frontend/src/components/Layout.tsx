@@ -1,0 +1,183 @@
+import React, { useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import {
+  BookOpen,
+  Compass,
+  FileText,
+  PenTool,
+  Layers,
+  ClipboardCheck,
+  Bookmark,
+  Sun,
+  Moon,
+  Menu,
+  LogOut,
+  LogIn,
+  Flame,
+} from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
+import { AuthModal } from './AuthModal';
+
+const NAV_ITEMS = [
+  { group: 'Học tập', to: '/', label: 'Tổng quan', icon: Compass, end: true },
+  { group: 'Học tập', to: '/lessons', label: 'Lộ trình 20 Bài', icon: BookOpen, badge: '20' },
+  { group: 'Kho kiến thức', to: '/vocabulary', label: 'Từ vựng HSK 3.0', icon: FileText, badge: '1000' },
+  { group: 'Kho kiến thức', to: '/grammar', label: 'Ngữ pháp HSK 3.0', icon: BookOpen, badge: '81+' },
+  { group: 'Kho kiến thức', to: '/characters', label: 'Chữ Hán & Tập viết', icon: PenTool, badge: '150' },
+  { group: 'Ôn luyện & Thi', to: '/flashcards', label: 'Flashcard SRS', icon: Layers },
+  { group: 'Ôn luyện & Thi', to: '/practice', label: 'Luyện tập & Thi thử', icon: ClipboardCheck },
+  { group: 'Cá nhân', to: '/notebook', label: 'Sổ tay của tôi', icon: Bookmark },
+];
+
+const ROUTE_TITLES: Record<string, string> = {
+  '/': 'Tổng quan lộ trình HSK 3 (3.0)',
+  '/lessons': 'Lộ trình 20 Bài học HSK 3.0',
+  '/vocabulary': 'Kho 1.000 Từ vựng HSK 3.0',
+  '/grammar': 'Hệ thống Ngữ pháp HSK 3.0',
+  '/characters': 'Chữ Hán & Luyện viết thứ tự nét',
+  '/flashcards': 'Ôn tập Flashcard SRS (SM-2)',
+  '/practice': 'Luyện tập & Đề thi thử HSK 3.0',
+  '/notebook': 'Sổ tay & Ghi chú cá nhân',
+};
+
+export function Layout({ children }: { children: React.ReactNode }) {
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { user, openAuthModal, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const location = useLocation();
+
+  const currentTitle =
+    ROUTE_TITLES[location.pathname] ||
+    (location.pathname.startsWith('/lessons/') ? 'Chi tiết bài học HSK 3.0' : 'HánNgữ HSK 3.0');
+
+  const groups = ['Học tập', 'Kho kiến thức', 'Ôn luyện & Thi', 'Cá nhân'];
+
+  return (
+    <div className="app-shell">
+      <div
+        className={`sidebar-backdrop ${sidebarOpen ? 'open' : ''}`}
+        onClick={() => setSidebarOpen(false)}
+      />
+
+      <aside className={`sidebar ${sidebarOpen ? 'open' : ''}`} aria-label="Điều hướng chính">
+        <div className="sidebar-brand">
+          <div className="brand-seal" aria-hidden="true">
+            汉
+          </div>
+          <div className="brand-meta">
+            <span className="brand-name">HánNgữ HSK 3.0</span>
+            <span className="brand-sub">Chuẩn HSK 3.0 (2026)</span>
+          </div>
+        </div>
+
+        <nav className="sidebar-nav">
+          {groups.map((grp) => (
+            <div key={grp}>
+              <div className="nav-group-label">{grp}</div>
+              {NAV_ITEMS.filter((item) => item.group === grp).map((item) => {
+                const Icon = item.icon;
+                return (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                    onClick={() => setSidebarOpen(false)}
+                  >
+                    <Icon size={18} />
+                    <span>{item.label}</span>
+                    {item.badge && <span className="nav-badge">{item.badge}</span>}
+                  </NavLink>
+                );
+              })}
+            </div>
+          ))}
+        </nav>
+
+        <div className="sidebar-footer">
+          {user ? (
+            <div className="user-pill">
+              <div className="user-avatar">{user.displayName.slice(0, 1).toUpperCase()}</div>
+              <div className="user-pill-info">
+                <div className="user-pill-name">{user.displayName}</div>
+                <div className="user-pill-sub" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                  <Flame size={12} style={{ color: 'var(--accent-primary)' }} />
+                  <span>{user.streakDays} ngày liên tiếp</span>
+                </div>
+              </div>
+              <button
+                id="sidebar-logout-btn"
+                type="button"
+                className="btn-ghost"
+                onClick={logout}
+                title="Đăng xuất"
+                aria-label="Đăng xuất"
+              >
+                <LogOut size={16} />
+              </button>
+            </div>
+          ) : (
+            <button
+              id="sidebar-login-btn"
+              type="button"
+              className="btn btn-primary"
+              style={{ width: '100%' }}
+              onClick={openAuthModal}
+            >
+              <LogIn size={16} />
+              <span>Đăng nhập / Lưu tiến độ</span>
+            </button>
+          )}
+        </div>
+      </aside>
+
+      <div className="main-area">
+        <header className="topbar">
+          <div className="topbar-left">
+            <button
+              id="mobile-menu-toggle"
+              type="button"
+              className="mobile-menu-btn"
+              onClick={() => setSidebarOpen((v) => !v)}
+              aria-label="Mở menu điều hướng"
+            >
+              <Menu size={20} />
+            </button>
+            <span style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
+              {currentTitle}
+            </span>
+          </div>
+
+          <div className="topbar-right">
+            <button
+              id="theme-toggle-btn"
+              type="button"
+              className="btn-icon"
+              onClick={toggleTheme}
+              title={theme === 'light' ? 'Chuyển sang giao diện tối dịu mắt' : 'Chuyển sang giao diện sáng giấy gạo'}
+              aria-label="Chuyển đổi giao diện sáng tối"
+            >
+              {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
+            </button>
+            {!user && (
+              <button
+                id="topbar-login-btn"
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={openAuthModal}
+              >
+                <LogIn size={15} />
+                <span>Đăng nhập</span>
+              </button>
+            )}
+          </div>
+        </header>
+
+        <main className="page-container">{children}</main>
+      </div>
+
+      <AuthModal />
+    </div>
+  );
+}

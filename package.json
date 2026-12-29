@@ -1,0 +1,19 @@
+{
+  "name": "hsk3-learning-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack web app (BE + FE) for mastering HSK 3 (HSK 3.0 standard)",
+  "scripts": {
+    "install:all": "npm install --prefix backend && npm install --prefix frontend",
+    "seed": "npm run seed --prefix backend",
+    "dev:be": "npm run dev --prefix backend",
+    "dev:fe": "npm run dev --prefix frontend",
+    "dev": "concurrently -n BE,FE -c cyan,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "build": "npm run build --prefix frontend",
+    "start": "npm run start --prefix backend",
+    "test": "npm test --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}

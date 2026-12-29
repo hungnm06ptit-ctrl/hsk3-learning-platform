@@ -1,0 +1,110 @@
+:root {
+  /* Warm Xuan Paper & Ink Palette (Light — default) */
+  --bg-canvas: #f8f5ef;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f1ece2;
+  --bg-hover: #eae3d6;
+  --bg-elevated: #fffdf9;
+
+  --ink-primary: #1c1917;
+  --ink-secondary: #57534e;
+  --ink-muted: #78716c;
+  --ink-inverse: #faf8f5;
+
+  --border-subtle: #e7e0d4;
+  --border-strong: #d4cab8;
+
+  /* Traditional Cinnabar Seal & Celadon Jade Accents */
+  --accent-primary: #b83b2a;
+  --accent-primary-hover: #9c2f20;
+  --accent-primary-soft: rgba(184, 59, 42, 0.09);
+
+  --accent-jade: #246a5a;
+  --accent-jade-hover: #1b5447;
+  --accent-jade-soft: rgba(36, 106, 90, 0.1);
+
+  --accent-indigo: #2c5784;
+  --accent-indigo-soft: rgba(44, 87, 132, 0.1);
+
+  --accent-ochre: #9a5b13;
+  --accent-ochre-soft: rgba(154, 91, 19, 0.11);
+
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.09);
+
+  /* Mandarin 4-Tone Harmonious Ink Colors */
+  --tone-1: #b83b2a;
+  --tone-2: #246a5a;
+  --tone-3: #2c5784;
+  --tone-4: #9a5b13;
+  --tone-5: #78716c;
+
+  /* Typography */
+  --font-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-hanzi-display: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --font-hanzi: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Elevation & Radii */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-full: 9999px;
+
+  --shadow-xs: 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-sm: 0 2px 8px rgba(28, 25, 23, 0.05), 0 1px 2px rgba(28, 25, 23, 0.04);
+  --shadow-md: 0 8px 24px rgba(28, 25, 23, 0.08), 0 2px 6px rgba(28, 25, 23, 0.04);
+  --shadow-lg: 0 18px 42px rgba(28, 25, 23, 0.14);
+
+  /* Layout */
+  --sidebar-width: 256px;
+  --topbar-height: 60px;
+  --content-max: 1180px;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme='dark'] {
+  /* Warm Charcoal Inkstone Palette (Night Study — zero purple/neon) */
+  --bg-canvas: #151412;
+  --bg-surface: #1e1c19;
+  --bg-subtle: #272420;
+  --bg-hover: #312d27;
+  --bg-elevated: #23201c;
+
+  --ink-primary: #f2ece2;
+  --ink-secondary: #bab2a5;
+  --ink-muted: #8f877b;
+  --ink-inverse: #151412;
+
+  --border-subtle: #312c26;
+  --border-strong: #463f37;
+
+  --accent-primary: #df6653;
+  --accent-primary-hover: #eb7a68;
+  --accent-primary-soft: rgba(223, 102, 83, 0.16);
+
+  --accent-jade: #47a68f;
+  --accent-jade-hover: #5cbca5;
+  --accent-jade-soft: rgba(71, 166, 143, 0.16);
+
+  --accent-indigo: #6b9fd4;
+  --accent-indigo-soft: rgba(107, 159, 212, 0.16);
+
+  --accent-ochre: #dea14b;
+  --accent-ochre-soft: rgba(222, 161, 75, 0.16);
+
+  --danger: #f06a6a;
+  --danger-soft: rgba(240, 106, 106, 0.16);
+
+  --tone-1: #e47260;
+  --tone-2: #52b79f;
+  --tone-3: #75ace2;
+  --tone-4: #e4aa57;
+  --tone-5: #9a9185;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.24);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.56);
+}
