@@ -135,7 +135,6 @@ function buildGrammarQuestion(g, idx) {
 }
 
 function buildReorderQuestion(word, idx) {
-  // Split authentic Chinese example sentence into meaningful chunks (3-5 tokens)
   const raw = (word.example_zh || '').replace(/[。！？.!?]+$/g, '').trim();
   const target = word.hanzi;
   let chunks = [];
@@ -176,13 +175,15 @@ function buildReorderQuestion(word, idx) {
     }
   }
 
-  // Ensure at least 3 chunks and shuffled differs from original
   if (chunks.length < 3) {
-    chunks = raw.split('').reduce((acc, ch, i) => {
-      const bi = Math.floor(i / Math.max(1, Math.floor(raw.length / 4)));
-      acc[bi] = (acc[bi] || '') + ch;
-      return acc;
-    }, []).filter(Boolean);
+    chunks = raw
+      .split('')
+      .reduce((acc, ch, i) => {
+        const bi = Math.floor(i / Math.max(1, Math.floor(raw.length / 4)));
+        acc[bi] = (acc[bi] || '') + ch;
+        return acc;
+      }, [])
+      .filter(Boolean);
   }
 
   let shuffled = shuffle(chunks);
@@ -205,45 +206,30 @@ function buildReorderQuestion(word, idx) {
   };
 }
 
-export function generateQuiz(db, { mode = 'vocab', level = 3, lessonId = null, count = 10 }) {
+export function generateQuiz(catalog, { mode = 'vocab', level = 3, lessonId = null, count = 10 }) {
   const safeCount = Math.min(Math.max(Number(count) || 10, 5), 40);
 
-  let vocabSql = 'SELECT * FROM vocabulary WHERE 1=1';
-  const vocabParams = [];
+  let vocabPool = catalog.vocabulary;
   if (lessonId) {
-    vocabSql += ' AND lesson_id = ?';
-    vocabParams.push(Number(lessonId));
+    vocabPool = vocabPool.filter((w) => w.lesson_id === Number(lessonId));
   } else if (level && Number(level) >= 1 && Number(level) <= 3) {
-    vocabSql += ' AND level = ?';
-    vocabParams.push(Number(level));
+    vocabPool = vocabPool.filter((w) => w.level === Number(level));
   }
-  let vocabPool = db.all(vocabSql, vocabParams);
   if (vocabPool.length < 10) {
-    vocabPool = db.all('SELECT * FROM vocabulary WHERE level = 3');
+    vocabPool = catalog.vocabulary.filter((w) => w.level === 3);
   }
-  const allDistractorPool = db.all('SELECT * FROM vocabulary WHERE level <= 3');
+  const allDistractorPool = catalog.vocabulary;
 
-  let grammarSql = 'SELECT * FROM grammar_points WHERE exercise_json IS NOT NULL';
-  const grammarParams = [];
+  let grammarPool = catalog.grammar.filter((g) => Boolean(g.exercise));
   if (lessonId) {
-    grammarSql += ' AND lesson_id = ?';
-    grammarParams.push(Number(lessonId));
-  }
-  let grammarPool = db.all(grammarSql, grammarParams).map((row) => ({
-    ...row,
-    exercise: JSON.parse(row.exercise_json),
-  }));
-  if (grammarPool.length < 4) {
-    grammarPool = db
-      .all('SELECT * FROM grammar_points WHERE exercise_json IS NOT NULL')
-      .map((row) => ({ ...row, exercise: JSON.parse(row.exercise_json) }));
+    const scoped = grammarPool.filter((g) => g.lesson_id === Number(lessonId));
+    if (scoped.length >= 3) grammarPool = scoped;
   }
 
   let questions = [];
   let timeLimitSeconds = safeCount * 35;
 
   if (mode === 'mock_exam') {
-    // Realistic HSK 3 (3.0) Mock Exam: 30 questions across 4 official sections, 25 minutes
     const listeningWords = shuffle(vocabPool.filter((w) => w.example_zh)).slice(0, 8);
     const clozeWords = shuffle(vocabPool.filter((w) => w.example_cloze)).slice(0, 8);
     const grammarQs = shuffle(grammarPool).slice(0, 8);

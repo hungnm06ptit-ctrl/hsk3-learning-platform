@@ -3,6 +3,7 @@ import path from 'node:path';
 import express from 'express';
 import cors from 'cors';
 import { config } from './config.js';
+import { createAuthMiddleware } from './middleware/auth.js';
 import { createAuthRouter } from './routes/auth.js';
 import { createOverviewRouter } from './routes/overview.js';
 import { createLessonsRouter } from './routes/lessons.js';
@@ -13,33 +14,41 @@ import { createFlashcardsRouter } from './routes/flashcards.js';
 import { createBookmarksRouter } from './routes/bookmarks.js';
 import { createQuizRouter } from './routes/quiz.js';
 
-export function createApp(db) {
+export function createApp(store) {
   const app = express();
+  const auth = createAuthMiddleware(store);
 
   app.use(cors());
   app.use(express.json({ limit: '1mb' }));
 
-  app.get('/api/health', (_req, res) => {
-    const counts = {
-      lessons: db.get('SELECT COUNT(*) AS c FROM lessons').c,
-      vocabulary: db.get('SELECT COUNT(*) AS c FROM vocabulary').c,
-      grammar: db.get('SELECT COUNT(*) AS c FROM grammar_points').c,
-      characters: db.get('SELECT COUNT(*) AS c FROM characters').c,
-    };
-    res.json({ status: 'ok', service: 'hsk3-learning-backend', counts });
+  app.get('/api/health', async (_req, res, next) => {
+    try {
+      const catalog = await store.getCatalog();
+      res.json({
+        status: 'ok',
+        service: 'hsk3-learning-backend',
+        counts: {
+          lessons: catalog.lessons.length,
+          vocabulary: catalog.vocabulary.length,
+          grammar: catalog.grammar.length,
+          characters: catalog.characters.length,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
   });
 
-  app.use('/api/auth', createAuthRouter(db));
-  app.use('/api/overview', createOverviewRouter(db));
-  app.use('/api/lessons', createLessonsRouter(db));
-  app.use('/api/vocabulary', createVocabularyRouter(db));
-  app.use('/api/grammar', createGrammarRouter(db));
-  app.use('/api/characters', createCharactersRouter(db));
-  app.use('/api/flashcards', createFlashcardsRouter(db));
-  app.use('/api/bookmarks', createBookmarksRouter(db));
-  app.use('/api/quiz', createQuizRouter(db));
+  app.use('/api/auth', createAuthRouter(store, auth));
+  app.use('/api/overview', createOverviewRouter(store, auth));
+  app.use('/api/lessons', createLessonsRouter(store, auth));
+  app.use('/api/vocabulary', createVocabularyRouter(store, auth));
+  app.use('/api/grammar', createGrammarRouter(store, auth));
+  app.use('/api/characters', createCharactersRouter(store, auth));
+  app.use('/api/flashcards', createFlashcardsRouter(store, auth));
+  app.use('/api/bookmarks', createBookmarksRouter(store, auth));
+  app.use('/api/quiz', createQuizRouter(store, auth));
 
-  // Serve production frontend bundle if built
   if (fs.existsSync(config.frontendDistDir)) {
     app.use(express.static(config.frontendDistDir));
     app.get('*', (req, res, next) => {

@@ -1,0 +1,370 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { initializeApp, getApps, applicationDefault } from 'firebase-admin/app';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore } from 'firebase-admin/firestore';
+import { config } from '../config.js';
+
+function loadSeedJson(filename) {
+  const fullPath = path.join(config.seedDir, filename);
+  return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
+}
+
+export class FirestoreStore {
+  constructor(firestore, adminAuth) {
+    this.db = firestore;
+    this.auth = adminAuth;
+    this.catalog = null;
+    this._catalogPromise = null;
+  }
+
+  static createDefault() {
+    const app =
+      getApps()[0] ||
+      initializeApp({
+        credential: applicationDefault(),
+        projectId: config.projectId,
+      });
+    const firestore = getFirestore(app, config.firestoreDatabaseId);
+    const adminAuth = getAuth(app);
+    return new FirestoreStore(firestore, adminAuth);
+  }
+
+  async verifyIdToken(token) {
+    return this.auth.verifyIdToken(token);
+  }
+
+  /**
+   * Loads official HSK 3.0 syllabus shards from Firestore `curriculum_catalog`.
+   * Seeds missing shards from `backend/data/seed/*.json` on first boot so all
+   * primary catalog records live persistently in Firestore Enterprise.
+   */
+  async getCatalog() {
+    if (this.catalog) return this.catalog;
+    if (this._catalogPromise) return this._catalogPromise;
+
+    this._catalogPromise = this._loadOrSeedCatalog()
+      .then((cat) => {
+        this.catalog = cat;
+        return cat;
+      })
+      .finally(() => {
+        this._catalogPromise = null;
+      });
+
+    return this._catalogPromise;
+  }
+
+  async _loadOrSeedCatalog() {
+    const shardIds = ['lessons', 'vocab_l1', 'vocab_l2', 'vocab_l3', 'grammar', 'characters'];
+    const refs = shardIds.map((id) => this.db.collection('curriculum_catalog').doc(id));
+    const snaps = await Promise.all(refs.map((r) => r.get()));
+
+    const byId = new Map();
+    let missingAny = false;
+    snaps.forEach((snap, idx) => {
+      if (snap.exists && Array.isArray(snap.data()?.items)) {
+        byId.set(shardIds[idx], snap.data().items);
+      } else {
+        missingAny = true;
+      }
+    });
+
+    if (missingAny) {
+      const lessons = loadSeedJson('lessons.json');
+      const vocabulary = loadSeedJson('vocabulary.json');
+      const grammar = loadSeedJson('grammar.json');
+      const characters = loadSeedJson('characters.json');
+
+      const seedMap = {
+        lessons,
+        vocab_l1: vocabulary.filter((w) => w.level === 1),
+        vocab_l2: vocabulary.filter((w) => w.level === 2),
+        vocab_l3: vocabulary.filter((w) => w.level === 3),
+        grammar,
+        characters,
+      };
+
+      const nowIso = new Date().toISOString();
+      const writes = [];
+      for (const id of shardIds) {
+        if (!byId.has(id)) {
+          byId.set(id, seedMap[id]);
+          writes.push(
+            this.db
+              .collection('curriculum_catalog')
+              .doc(id)
+              .set({
+                kind: id,
+                version: '3.0-2026',
+                items: seedMap[id],
+                updatedAt: nowIso,
+              })
+          );
+        }
+      }
+      await Promise.all(writes);
+    }
+
+    const lessons = [...byId.get('lessons')].sort((a, b) => a.order - b.order);
+    const vocabulary = [
+      ...byId.get('vocab_l1'),
+      ...byId.get('vocab_l2'),
+      ...byId.get('vocab_l3'),
+    ].sort((a, b) => a.no - b.no);
+    const grammar = [...byId.get('grammar')];
+    const characters = [...byId.get('characters')];
+
+    return {
+      lessons,
+      lessonById: new Map(lessons.map((l) => [l.id, l])),
+      lessonBySlug: new Map(lessons.map((l) => [l.slug, l])),
+      vocabulary,
+      vocabById: new Map(vocabulary.map((w) => [w.id, w])),
+      grammar,
+      grammarById: new Map(grammar.map((g) => [g.id, g])),
+      characters,
+      charByGlyph: new Map(characters.map((c) => [c.char, c])),
+    };
+  }
+
+  // ---- User Profiles ----
+  async getOrCreateProfile(uid, fallbackName = 'Học viên HSK 3') {
+    const ref = this.db.collection('user_profiles').doc(uid);
+    const snap = await ref.get();
+    if (snap.exists) {
+      return snap.data();
+    }
+    const nowIso = new Date().toISOString();
+    const profile = {
+      uid,
+      displayName: (fallbackName || 'Học viên HSK 3').slice(0, 80),
+      dailyGoal: 25,
+      streakDays: 0,
+      lastStudyDate: '',
+      createdAt: nowIso,
+      updatedAt: nowIso,
+    };
+    await ref.set(profile);
+    return profile;
+  }
+
+  async updateProfile(uid, updates) {
+    const existing = await this.getOrCreateProfile(uid);
+    const next = {
+      ...existing,
+      ...(updates.displayName !== undefined ? { displayName: updates.displayName.slice(0, 80) } : {}),
+      ...(updates.dailyGoal !== undefined ? { dailyGoal: updates.dailyGoal } : {}),
+      updatedAt: new Date().toISOString(),
+    };
+    await this.db.collection('user_profiles').doc(uid).set(next);
+    return next;
+  }
+
+  // ---- Vocab Progress ----
+  async getUserVocabProgressMap(uid) {
+    const snap = await this.db.collection('vocab_progress').where('ownerId', '==', uid).get();
+    const map = new Map();
+    snap.forEach((doc) => {
+      const d = doc.data();
+      map.set(d.vocabId, d);
+    });
+    return map;
+  }
+
+  async getVocabProgress(uid, vocabId) {
+    const snap = await this.db.collection('vocab_progress').doc(`${uid}_${vocabId}`).get();
+    return snap.exists ? snap.data() : null;
+  }
+
+  async saveVocabProgress(uid, vocabId, record) {
+    const docId = `${uid}_${vocabId}`;
+    const payload = {
+      ownerId: uid,
+      vocabId,
+      level: Number(record.level || 3),
+      lessonId: Number(record.lessonId || 0),
+      status: record.status,
+      repetitions: Number(record.repetitions || 0),
+      intervalDays: Number(record.intervalDays || 0),
+      easeFactor: Number(record.easeFactor || 2.5),
+      lapses: Number(record.lapses || 0),
+      nextReviewAt: record.nextReviewAt || '',
+      updatedAt: new Date().toISOString(),
+    };
+    await this.db.collection('vocab_progress').doc(docId).set(payload);
+    return payload;
+  }
+
+  async deleteVocabProgress(uid, vocabId) {
+    await this.db.collection('vocab_progress').doc(`${uid}_${vocabId}`).delete();
+  }
+
+  // ---- Grammar Progress ----
+  async getUserGrammarProgressMap(uid) {
+    const snap = await this.db.collection('grammar_progress').where('ownerId', '==', uid).get();
+    const map = new Map();
+    snap.forEach((doc) => {
+      const d = doc.data();
+      map.set(d.grammarId, d);
+    });
+    return map;
+  }
+
+  async getGrammarProgress(uid, grammarId) {
+    const snap = await this.db.collection('grammar_progress').doc(`${uid}_${grammarId}`).get();
+    return snap.exists ? snap.data() : null;
+  }
+
+  async saveGrammarProgress(uid, grammarId, record) {
+    const docId = `${uid}_${grammarId}`;
+    const payload = {
+      ownerId: uid,
+      grammarId,
+      level: Number(record.level || 3),
+      lessonId: Number(record.lessonId || 0),
+      status: record.status || 'studying',
+      notes: String(record.notes || '').slice(0, 1500),
+      updatedAt: new Date().toISOString(),
+    };
+    await this.db.collection('grammar_progress').doc(docId).set(payload);
+    return payload;
+  }
+
+  // ---- Character Progress ----
+  async getUserCharProgressMap(uid) {
+    const snap = await this.db.collection('char_progress').where('ownerId', '==', uid).get();
+    const map = new Map();
+    snap.forEach((doc) => {
+      const d = doc.data();
+      map.set(d.char, d);
+    });
+    return map;
+  }
+
+  async getCharProgress(uid, ch) {
+    const snap = await this.db.collection('char_progress').doc(`${uid}_${ch}`).get();
+    return snap.exists ? snap.data() : null;
+  }
+
+  async saveCharProgress(uid, ch, record) {
+    const docId = `${uid}_${ch}`;
+    const payload = {
+      ownerId: uid,
+      char: ch,
+      writingLevel: Number(record.writingLevel || 0),
+      lessonId: Number(record.lessonId || 0),
+      practicedCount: Number(record.practicedCount || 0),
+      quizPassed: Boolean(record.quizPassed),
+      mastered: Boolean(record.mastered),
+      updatedAt: new Date().toISOString(),
+    };
+    await this.db.collection('char_progress').doc(docId).set(payload);
+    return payload;
+  }
+
+  // ---- Bookmarks ----
+  async getUserBookmarks(uid) {
+    const snap = await this.db.collection('bookmarks').where('ownerId', '==', uid).get();
+    const items = [];
+    snap.forEach((doc) => items.push(doc.data()));
+    items.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    return items;
+  }
+
+  async toggleBookmark(uid, itemType, itemId) {
+    const docId = `${uid}_${itemType}_${itemId}`;
+    const ref = this.db.collection('bookmarks').doc(docId);
+    const snap = await ref.get();
+    if (snap.exists) {
+      await ref.delete();
+      return false;
+    }
+    await ref.set({
+      ownerId: uid,
+      itemType,
+      itemId,
+      createdAt: new Date().toISOString(),
+    });
+    return true;
+  }
+
+  // ---- Quiz Attempts ----
+  async createQuizAttempt(uid, attempt) {
+    const ref = this.db.collection('quiz_attempts').doc();
+    const payload = {
+      id: ref.id,
+      ownerId: uid,
+      mode: String(attempt.mode),
+      level: Number(attempt.level || 3),
+      lessonId: Number(attempt.lessonId || 0),
+      totalQuestions: Number(attempt.totalQuestions),
+      correctCount: Number(attempt.correctCount),
+      scorePercent: Number(attempt.scorePercent),
+      durationSeconds: Number(attempt.durationSeconds || 0),
+      sectionBreakdown: Array.isArray(attempt.sectionBreakdown) ? attempt.sectionBreakdown.slice(0, 10) : [],
+      createdAt: new Date().toISOString(),
+    };
+    await ref.set(payload);
+    return payload;
+  }
+
+  async getUserQuizAttempts(uid, limit = 30) {
+    const snap = await this.db.collection('quiz_attempts').where('ownerId', '==', uid).get();
+    const list = [];
+    snap.forEach((doc) => {
+      const d = doc.data();
+      list.push({ id: doc.id, ...d });
+    });
+    list.sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+    return list.slice(0, limit);
+  }
+
+  // ---- Study Logs & Streaks ----
+  async getUserStudyLogs(uid) {
+    const snap = await this.db.collection('study_logs').where('ownerId', '==', uid).get();
+    const map = new Map();
+    snap.forEach((doc) => {
+      const d = doc.data();
+      map.set(d.studyDate, d);
+    });
+    return map;
+  }
+
+  async recordStudyActivity(uid, { actions = 1, reviews = 0, quizzes = 0 } = {}, fallbackName) {
+    const today = new Date().toISOString().slice(0, 10);
+    const yesterday = new Date(Date.now() - 86400 * 1000).toISOString().slice(0, 10);
+    const logRef = this.db.collection('study_logs').doc(`${uid}_${today}`);
+    const logSnap = await logRef.get();
+    const prev = logSnap.exists ? logSnap.data() : { actionsCount: 0, reviewsCount: 0, quizzesCount: 0 };
+
+    await logRef.set({
+      ownerId: uid,
+      studyDate: today,
+      actionsCount: (prev.actionsCount || 0) + actions,
+      reviewsCount: (prev.reviewsCount || 0) + reviews,
+      quizzesCount: (prev.quizzesCount || 0) + quizzes,
+      updatedAt: new Date().toISOString(),
+    });
+
+    const profile = await this.getOrCreateProfile(uid, fallbackName);
+    let nextStreak = profile.streakDays || 0;
+    if (profile.lastStudyDate === today) {
+      if (nextStreak === 0) nextStreak = 1;
+    } else if (profile.lastStudyDate === yesterday) {
+      nextStreak += 1;
+    } else {
+      nextStreak = 1;
+    }
+
+    await this.db
+      .collection('user_profiles')
+      .doc(uid)
+      .set({
+        ...profile,
+        streakDays: nextStreak,
+        lastStudyDate: today,
+        updatedAt: new Date().toISOString(),
+      });
+  }
+}

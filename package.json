@@ -1,17 +1,23 @@
 {
   "name": "hsk3-learning-platform",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Full-stack web app (BE + FE) for mastering HSK 3 (HSK 3.0 standard)",
+  "type": "module",
+  "description": "Full-stack web application for learning complete HSK 3 (HSK 3.0 standard) with Firebase Auth, Firestore Enterprise, and Cloud Run",
   "scripts": {
-    "install:all": "npm install --prefix backend && npm install --prefix frontend",
-    "seed": "npm run seed --prefix backend",
-    "dev:be": "npm run dev --prefix backend",
+    "install:all": "npm install && npm install --prefix frontend",
+    "dev:be": "node --watch backend/src/index.js",
     "dev:fe": "npm run dev --prefix frontend",
-    "dev": "concurrently -n BE,FE -c cyan,green \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev": "concurrently -n BE,FE -c cyan,green \"npm run dev:be\" \"npm run dev:fe\"",
     "build": "npm run build --prefix frontend",
-    "start": "npm run start --prefix backend",
-    "test": "npm test --prefix backend"
+    "start": "node backend/src/index.js",
+    "test": "node --test backend/tests/*.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "firebase-admin": "^13.2.0",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
     "concurrently": "^9.1.2"

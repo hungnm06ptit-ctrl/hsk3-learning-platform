@@ -1,0 +1,122 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - curriculum_catalog/{shardId}: server-seeded HSK 3.0 syllabus shards (kind: string, version: string, items: list, updatedAt: string). Server-only writes.
+// - user_profiles/{userId}: uid (string == userId, immutable, <=128), displayName (string 1..80), dailyGoal (int 5..200), streakDays (int 0..10000, server-managed), lastStudyDate (string 0..10, server-managed), createdAt (string <=40, immutable), updatedAt (string <=40).
+// - vocab_progress/{progressId}: ownerId (string == auth.uid), vocabId, level, lessonId, status, repetitions, intervalDays, easeFactor, lapses, nextReviewAt, updatedAt. Server-only writes via Admin SDK.
+// - grammar_progress/{progressId}: ownerId (string == auth.uid), grammarId, level, lessonId, status, notes, updatedAt. Server-only writes via Admin SDK.
+// - char_progress/{progressId}: ownerId (string == auth.uid), char, writingLevel, lessonId, practicedCount, quizPassed, mastered, updatedAt. Server-only writes via Admin SDK.
+// - bookmarks/{bookmarkId}: ownerId (string == auth.uid), itemType, itemId, createdAt. Server-only writes via Admin SDK.
+// - quiz_attempts/{attemptId}: ownerId (string == auth.uid), mode, level, lessonId, totalQuestions, correctCount, scorePercent, durationSeconds, sectionBreakdown, createdAt. Server-only writes via Admin SDK.
+// - study_logs/{logId}: ownerId (string == auth.uid), studyDate, actionsCount, reviewsCount, quizzesCount, updatedAt. Server-only writes via Admin SDK.
+//
+// Access Matrix:
+// - curriculum_catalog/{shardId}: get, list -> any signed-in user; write -> server only (false)
+// - user_profiles/{userId}: get, delete -> owner; list -> false; create -> owner (uid == userId, streakDays == 0, lastStudyDate == ''); update -> owner (mutable: displayName, dailyGoal, updatedAt; immutable: uid, createdAt, streakDays, lastStudyDate)
+// - vocab_progress/{progressId}: get, list -> owner (resource.data.ownerId == request.auth.uid); write -> server only (false)
+// - grammar_progress/{progressId}: get, list -> owner (resource.data.ownerId == request.auth.uid); write -> server only (false)
+// - char_progress/{progressId}: get, list -> owner (resource.data.ownerId == request.auth.uid); write -> server only (false)
+// - bookmarks/{bookmarkId}: get, list -> owner (resource.data.ownerId == request.auth.uid); write -> server only (false)
+// - quiz_attempts/{attemptId}: get, list -> owner (resource.data.ownerId == request.auth.uid); write -> server only (false)
+// - study_logs/{logId}: get, list -> owner (resource.data.ownerId == request.auth.uid); write -> server only (false)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isDocOwner() {
+      return isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidDateString(val) {
+      return val is string && (val == '' || (val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')));
+    }
+
+    function isValidIsoTimestamp(val) {
+      return val is string && val.size() >= 10 && val.size() <= 40;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['uid', 'displayName', 'dailyGoal', 'streakDays', 'lastStudyDate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'dailyGoal', 'streakDays', 'lastStudyDate', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && data.uid.size() >= 1
+        && data.uid.size() <= 128
+        && data.displayName is string
+        && data.displayName.size() >= 1
+        && data.displayName.size() <= 80
+        && data.dailyGoal is int
+        && data.dailyGoal >= 5
+        && data.dailyGoal <= 200
+        && data.streakDays is int
+        && data.streakDays >= 0
+        && data.streakDays <= 10000
+        && isValidDateString(data.lastStudyDate)
+        && isValidIsoTimestamp(data.createdAt)
+        && isValidIsoTimestamp(data.updatedAt);
+    }
+
+    match /curriculum_catalog/{shardId} {
+      allow get, list: if isAuthenticated();
+      allow write: if false;
+    }
+
+    match /user_profiles/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && request.resource.data.streakDays == 0
+        && request.resource.data.lastStudyDate == ''
+        && isValidUserProfile(request.resource.data);
+      allow update: if isOwner(userId)
+        && areImmutableFieldsUnchanged(['uid', 'createdAt', 'streakDays', 'lastStudyDate'])
+        && isValidUserProfile(request.resource.data);
+      allow delete: if isOwner(userId);
+    }
+
+    match /vocab_progress/{progressId} {
+      allow get, list: if isDocOwner();
+      allow write: if false;
+    }
+
+    match /grammar_progress/{progressId} {
+      allow get, list: if isDocOwner();
+      allow write: if false;
+    }
+
+    match /char_progress/{progressId} {
+      allow get, list: if isDocOwner();
+      allow write: if false;
+    }
+
+    match /bookmarks/{bookmarkId} {
+      allow get, list: if isDocOwner();
+      allow write: if false;
+    }
+
+    match /quiz_attempts/{attemptId} {
+      allow get, list: if isDocOwner();
+      allow write: if false;
+    }
+
+    match /study_logs/{logId} {
+      allow get, list: if isDocOwner();
+      allow write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

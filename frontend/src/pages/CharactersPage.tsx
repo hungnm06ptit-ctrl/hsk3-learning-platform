@@ -14,7 +14,7 @@ interface CharsResponse {
 }
 
 export function CharactersPage() {
-  const { user, openAuthModal } = useAuth();
+  const { user, ensureSignedIn } = useAuth();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [scope, setScope] = useState<'write3' | 'writeAll' | 'read3' | 'all'>('write3');
@@ -80,10 +80,8 @@ export function CharactersPage() {
 
   const handleToggleMastered = async () => {
     if (!selected) return;
-    if (!user) {
-      openAuthModal();
-      return;
-    }
+    const signed = await ensureSignedIn();
+    if (!signed) return;
     const next = !selected.mastered;
     const res = await apiRequest<{ practicedCount: number; quizPassed: boolean; mastered: boolean }>(
       `/characters/${encodeURIComponent(selected.char)}/practice`,
@@ -99,10 +97,8 @@ export function CharactersPage() {
 
   const handleToggleBookmark = async () => {
     if (!selected) return;
-    if (!user) {
-      openAuthModal();
-      return;
-    }
+    const signed = await ensureSignedIn();
+    if (!signed) return;
     const res = await apiRequest<{ bookmarked: boolean }>('/bookmarks/toggle', {
       method: 'POST',
       body: { itemType: 'char', itemId: selected.char },

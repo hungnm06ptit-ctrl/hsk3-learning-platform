@@ -24,7 +24,7 @@ interface VocabDrawerProps {
 }
 
 export function VocabDrawer({ word, onClose, onUpdated }: VocabDrawerProps) {
-  const { user, openAuthModal } = useAuth();
+  const { ensureSignedIn } = useAuth();
   const [charDetails, setCharDetails] = useState<CharBrief[]>([]);
   const [status, setStatus] = useState<VocabItem['status']>('new');
   const [bookmarked, setBookmarked] = useState(false);
@@ -46,10 +46,8 @@ export function VocabDrawer({ word, onClose, onUpdated }: VocabDrawerProps) {
   if (!word) return null;
 
   const handleStatusChange = async (nextStatus: VocabItem['status']) => {
-    if (!user) {
-      openAuthModal();
-      return;
-    }
+    const signed = await ensureSignedIn();
+    if (!signed) return;
     setSaving(true);
     try {
       await apiRequest(`/vocabulary/${word.id}/status`, {
@@ -64,10 +62,8 @@ export function VocabDrawer({ word, onClose, onUpdated }: VocabDrawerProps) {
   };
 
   const handleToggleBookmark = async () => {
-    if (!user) {
-      openAuthModal();
-      return;
-    }
+    const signed = await ensureSignedIn();
+    if (!signed) return;
     const res = await apiRequest<{ bookmarked: boolean }>('/bookmarks/toggle', {
       method: 'POST',
       body: { itemType: 'vocab', itemId: word.id },

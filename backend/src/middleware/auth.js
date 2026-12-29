@@ -1,14 +1,3 @@
-import jwt from 'jsonwebtoken';
-import { config } from '../config.js';
-
-export function signToken(user) {
-  return jwt.sign(
-    { id: user.id, username: user.username, email: user.email },
-    config.jwtSecret,
-    { expiresIn: config.jwtExpiresIn }
-  );
-}
-
 export function extractToken(req) {
   const header = req.headers.authorization || '';
   if (header.startsWith('Bearer ')) {
@@ -17,29 +6,41 @@ export function extractToken(req) {
   return null;
 }
 
-export function optionalAuth(req, _res, next) {
-  const token = extractToken(req);
-  if (!token) {
-    req.user = null;
-    return next();
+export function createAuthMiddleware(store) {
+  async function verifyRequest(req) {
+    const token = extractToken(req);
+    if (!token) return null;
+    const decoded = await store.verifyIdToken(token);
+    return {
+      uid: decoded.uid,
+      email: decoded.email || '',
+      displayName: decoded.name || (decoded.email ? decoded.email.split('@')[0] : 'Học viên HSK 3'),
+      photoURL: decoded.picture || '',
+      emailVerified: Boolean(decoded.email_verified),
+    };
   }
-  try {
-    req.user = jwt.verify(token, config.jwtSecret);
-  } catch {
-    req.user = null;
-  }
-  return next();
-}
 
-export function requireAuth(req, res, next) {
-  const token = extractToken(req);
-  if (!token) {
-    return res.status(401).json({ error: 'Vui lòng đăng nhập để lưu tiến độ học tập.' });
-  }
-  try {
-    req.user = jwt.verify(token, config.jwtSecret);
+  const optionalAuth = async (req, _res, next) => {
+    try {
+      req.user = await verifyRequest(req);
+    } catch {
+      req.user = null;
+    }
     return next();
-  } catch {
-    return res.status(401).json({ error: 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.' });
-  }
+  };
+
+  const requireAuth = async (req, res, next) => {
+    try {
+      const user = await verifyRequest(req);
+      if (!user) {
+        return res.status(401).json({ error: 'Vui lòng đăng nhập bằng Google để lưu tiến độ học tập.' });
+      }
+      req.user = user;
+      return next();
+    } catch {
+      return res.status(401).json({ error: 'Phiên đăng nhập Google đã hết hạn, vui lòng đăng nhập lại.' });
+    }
+  };
+
+  return { optionalAuth, requireAuth };
 }

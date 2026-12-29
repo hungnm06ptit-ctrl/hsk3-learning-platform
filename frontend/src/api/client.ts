@@ -1,16 +1,4 @@
-const TOKEN_KEY = 'hsk3_auth_token';
-
-export function getStoredToken(): string | null {
-  return localStorage.getItem(TOKEN_KEY);
-}
-
-export function setStoredToken(token: string | null) {
-  if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
-  } else {
-    localStorage.removeItem(TOKEN_KEY);
-  }
-}
+import { auth } from '../firebase';
 
 export class ApiError extends Error {
   status: number;
@@ -24,11 +12,12 @@ export async function apiRequest<T>(
   path: string,
   options: { method?: string; body?: unknown } = {}
 ): Promise<T> {
-  const token = getStoredToken();
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
   };
-  if (token) {
+
+  if (auth.currentUser) {
+    const token = await auth.currentUser.getIdToken();
     headers.Authorization = `Bearer ${token}`;
   }
 

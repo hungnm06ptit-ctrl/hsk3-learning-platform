@@ -12,7 +12,7 @@ interface GrammarModalProps {
 }
 
 export function GrammarModal({ grammar, onClose, onUpdated }: GrammarModalProps) {
-  const { user, openAuthModal } = useAuth();
+  const { ensureSignedIn } = useAuth();
   const [status, setStatus] = useState<GrammarPoint['status']>('new');
   const [notes, setNotes] = useState('');
   const [bookmarked, setBookmarked] = useState(false);
@@ -32,10 +32,8 @@ export function GrammarModal({ grammar, onClose, onUpdated }: GrammarModalProps)
   if (!grammar) return null;
 
   const handleSaveProgress = async (nextStatus?: GrammarPoint['status']) => {
-    if (!user) {
-      openAuthModal();
-      return;
-    }
+    const signed = await ensureSignedIn();
+    if (!signed) return;
     const targetStatus = nextStatus || status;
     setSaving(true);
     try {
@@ -53,10 +51,8 @@ export function GrammarModal({ grammar, onClose, onUpdated }: GrammarModalProps)
   };
 
   const handleToggleBookmark = async () => {
-    if (!user) {
-      openAuthModal();
-      return;
-    }
+    const signed = await ensureSignedIn();
+    if (!signed) return;
     const res = await apiRequest<{ bookmarked: boolean }>('/bookmarks/toggle', {
       method: 'POST',
       body: { itemType: 'grammar', itemId: grammar.id },

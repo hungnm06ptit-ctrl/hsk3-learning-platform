@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Bookmark, AlertCircle, StickyNote, Settings, Trash2, Save, LogIn } from 'lucide-react';
+import { collection, onSnapshot, query, where } from 'firebase/firestore';
+import { db, handleFirestoreError, OperationType } from '../firebase';
 import { apiRequest } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { AudioButton } from '../components/AudioButton';
@@ -55,7 +57,7 @@ interface BookmarksPayload {
 }
 
 export function NotebookPage() {
-  const { user, openAuthModal, updateProfile } = useAuth();
+  const { user, signInWithGoogle, updateProfile } = useAuth();
   const [data, setData] = useState<BookmarksPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<'vocab' | 'grammar' | 'chars' | 'weak' | 'notes' | 'settings'>('vocab');
@@ -75,6 +77,26 @@ export function NotebookPage() {
     apiRequest<BookmarksPayload>('/bookmarks')
       .then(setData)
       .finally(() => setLoading(false));
+
+    // Real-time owner-scoped listener aligned with firestore.rules
+    const q = query(collection(db, 'bookmarks'), where('ownerId', '==', user.uid));
+    const unsub = onSnapshot(
+      q,
+      () => {
+        apiRequest<BookmarksPayload>('/bookmarks')
+          .then(setData)
+          .catch(() => {});
+      },
+      (err) => {
+        try {
+          handleFirestoreError(err, OperationType.LIST, 'bookmarks');
+        } catch {
+          // Structured error logged
+        }
+      }
+    );
+
+    return () => unsub();
   }, [user]);
 
   const handleRemoveBookmark = async (itemType: 'vocab' | 'grammar' | 'char', itemId: string) => {
@@ -103,11 +125,11 @@ export function NotebookPage() {
         <Bookmark size={38} style={{ color: 'var(--accent-primary)', marginBottom: 12 }} />
         <h1>Sổ tay học tập cá nhân</h1>
         <p className="text-muted" style={{ marginTop: 8 }}>
-          Đăng nhập để lưu từ vựng khó, tổng hợp các từ hay quên từ SRS, ghi chú ngữ pháp riêng và tùy chỉnh mục tiêu học mỗi ngày.
+          Đăng nhập bằng Google để lưu từ vựng khó, tổng hợp các từ hay quên từ SRS, ghi chú ngữ pháp riêng và tùy chỉnh mục tiêu học mỗi ngày.
         </p>
-        <button id="notebook-login-btn" type="button" className="btn btn-primary" style={{ marginTop: 18 }} onClick={openAuthModal}>
+        <button id="notebook-login-btn" type="button" className="btn btn-primary" style={{ marginTop: 18 }} onClick={() => signInWithGoogle()}>
           <LogIn size={16} />
-          <span>Đăng nhập / Vào tài khoản Demo</span>
+          <span>Đăng nhập bằng Google</span>
         </button>
       </div>
     );

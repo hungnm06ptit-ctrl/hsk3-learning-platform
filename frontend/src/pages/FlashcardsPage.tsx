@@ -244,10 +244,10 @@ export function FlashcardsPage() {
           }}
         >
           <span style={{ fontSize: '0.88rem' }}>
-            Bạn đang ôn ở chế độ khách. Đăng nhập để lưu lịch nhắc ôn SM-2 và chuỗi ngày học lên máy chủ.
+            Bạn đang ôn ở chế độ khách. Đăng nhập bằng Google để lưu lịch nhắc ôn SM-2 và chuỗi ngày học trên mọi thiết bị.
           </span>
           <button type="button" className="btn btn-primary btn-sm" onClick={openAuthModal}>
-            Đăng nhập ngay
+            Đăng nhập bằng Google
           </button>
         </div>
       )}

@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "CurriculumCatalog": {
+      "title": "Curriculum Catalog Shard",
+      "description": "Server-managed official HSK 3.0 syllabus dataset shard (lessons, vocabulary levels 1-3, grammar points, characters).",
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "maxLength": 40 },
+        "version": { "type": "string", "maxLength": 20 },
+        "items": { "type": "array", "maxItems": 700 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "version", "items"]
+    },
+    "UserProfile": {
+      "title": "Learner Profile",
+      "description": "Personal HSK 3.0 learner profile, daily goal, and study streak.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 80 },
+        "dailyGoal": { "type": "integer", "minimum": 5, "maximum": 200 },
+        "streakDays": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "lastStudyDate": { "type": "string", "maxLength": 10 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "dailyGoal", "streakDays"]
+    },
+    "VocabProgress": {
+      "title": "Vocabulary SRS Progress",
+      "description": "Per-user SM-2 spaced repetition state for an HSK 3.0 vocabulary word.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "vocabId": { "type": "string", "maxLength": 32 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "lessonId": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "status": { "type": "string", "enum": ["new", "learning", "mastered"] },
+        "repetitions": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "intervalDays": { "type": "integer", "minimum": 0, "maximum": 36500 },
+        "easeFactor": { "type": "number", "minimum": 1.3, "maximum": 5.0 },
+        "lapses": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "nextReviewAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "vocabId", "level", "lessonId", "status", "repetitions", "intervalDays", "easeFactor", "lapses"]
+    },
+    "GrammarProgress": {
+      "title": "Grammar Progress & Notes",
+      "description": "Per-user mastery state and personal study notes for an HSK 3.0 grammar point.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "grammarId": { "type": "string", "maxLength": 32 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "lessonId": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "status": { "type": "string", "enum": ["new", "studying", "mastered"] },
+        "notes": { "type": "string", "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "grammarId", "level", "lessonId", "status", "notes"]
+    },
+    "CharProgress": {
+      "title": "Hanzi Writing Progress",
+      "description": "Per-user stroke writing practice count and mastery status for a Chinese character.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "char": { "type": "string", "maxLength": 4 },
+        "writingLevel": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "lessonId": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "practicedCount": { "type": "integer", "minimum": 0, "maximum": 100000 },
+        "quizPassed": { "type": "boolean" },
+        "mastered": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "char", "writingLevel", "lessonId", "practicedCount", "quizPassed", "mastered"]
+    },
+    "Bookmark": {
+      "title": "Study Bookmark",
+      "description": "Saved vocabulary word, grammar point, or Chinese character in the learner's personal notebook.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "itemType": { "type": "string", "enum": ["vocab", "grammar", "char"] },
+        "itemId": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "itemType", "itemId"]
+    },
+    "QuizAttempt": {
+      "title": "Quiz & Mock Exam Attempt",
+      "description": "Server-graded practice quiz or timed HSK 3.0 mock exam result.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "mode": { "type": "string", "maxLength": 32 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 3 },
+        "lessonId": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "totalQuestions": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "correctCount": { "type": "integer", "minimum": 0, "maximum": 50 },
+        "scorePercent": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "durationSeconds": { "type": "integer", "minimum": 0, "maximum": 86400 },
+        "sectionBreakdown": { "type": "array", "maxItems": 10 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "mode", "level", "lessonId", "totalQuestions", "correctCount", "scorePercent", "durationSeconds", "sectionBreakdown"]
+    },
+    "StudyLog": {
+      "title": "Daily Study Log",
+      "description": "Per-day activity counter for the learner's 14-day consistency heatmap.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "studyDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "actionsCount": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "reviewsCount": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "quizzesCount": { "type": "integer", "minimum": 0, "maximum": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "studyDate", "actionsCount", "reviewsCount", "quizzesCount"]
+    }
+  },
+  "firestore": {
+    "/curriculum_catalog/{shardId}": {
+      "schema": "CurriculumCatalog",
+      "description": "Server-seeded HSK 3.0 syllabus shards (read-only for signed-in clients; server-only writes)."
+    },
+    "/user_profiles/{userId}": {
+      "schema": "UserProfile",
+      "description": "Owner-only learner profile, daily goal, and study streak."
+    },
+    "/vocab_progress/{progressId}": {
+      "schema": "VocabProgress",
+      "description": "Owner-only SM-2 vocabulary spaced repetition progress."
+    },
+    "/grammar_progress/{progressId}": {
+      "schema": "GrammarProgress",
+      "description": "Owner-only grammar mastery progress and personal notes."
+    },
+    "/char_progress/{progressId}": {
+      "schema": "CharProgress",
+      "description": "Owner-only Hanzi writing practice progress."
+    },
+    "/bookmarks/{bookmarkId}": {
+      "schema": "Bookmark",
+      "description": "Owner-only saved notebook bookmarks."
+    },
+    "/quiz_attempts/{attemptId}": {
+      "schema": "QuizAttempt",
+      "description": "Server-graded practice & HSK 3.0 mock exam history (owner read-only; server writes)."
+    },
+    "/study_logs/{logId}": {
+      "schema": "StudyLog",
+      "description": "Owner-only daily study activity logs for the 14-day heatmap."
+    }
+  }
+}

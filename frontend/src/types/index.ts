@@ -1,12 +1,12 @@
 export interface User {
-  id: number;
-  username: string;
+  uid: string;
   email: string;
+  photoURL?: string;
   displayName: string;
   dailyGoal: number;
   streakDays: number;
   lastStudyDate: string | null;
-  createdAt?: string;
+  createdAt?: string | null;
 }
 
 export interface LessonSummary {
@@ -213,7 +213,7 @@ export interface OverviewData {
     masteredVocab: number;
   } | null;
   recentAttempts: Array<{
-    id: number;
+    id: string;
     mode: string;
     level: number;
     lesson_id: number | null;

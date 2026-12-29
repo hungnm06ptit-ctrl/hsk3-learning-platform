@@ -31,7 +31,7 @@ interface LessonDetailResponse {
 export function LessonDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { user, openAuthModal } = useAuth();
+  const { user, ensureSignedIn } = useAuth();
 
   const [data, setData] = useState<LessonDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -98,10 +98,8 @@ export function LessonDetailPage() {
 
   const handleQuickMasterVocab = async (e: React.MouseEvent, w: VocabItem) => {
     e.stopPropagation();
-    if (!user) {
-      openAuthModal();
-      return;
-    }
+    const signed = await ensureSignedIn();
+    if (!signed) return;
     const nextStatus = w.status === 'mastered' ? 'learning' : 'mastered';
     await apiRequest(`/vocabulary/${w.id}/status`, { method: 'POST', body: { status: nextStatus } });
     handleVocabUpdated({ id: w.id, status: nextStatus });

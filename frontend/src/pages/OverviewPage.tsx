@@ -15,7 +15,7 @@ import type { OverviewData } from '../types';
 import { useAuth } from '../context/AuthContext';
 
 export function OverviewPage() {
-  const { user, loginDemo, openAuthModal } = useAuth();
+  const { user, signInWithGoogle } = useAuth();
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -74,13 +74,13 @@ export function OverviewPage() {
             </Link>
             {!user && (
               <button
-                id="hero-demo-btn"
+                id="hero-google-signin-btn"
                 type="button"
                 className="btn btn-ghost"
-                onClick={() => loginDemo()}
+                onClick={() => signInWithGoogle()}
               >
                 <Sparkles size={16} />
-                <span>Dùng thử tài khoản Demo</span>
+                <span>Đăng nhập bằng Google</span>
               </button>
             )}
           </div>
@@ -116,9 +116,9 @@ export function OverviewPage() {
               type="button"
               className="btn btn-secondary btn-sm"
               style={{ marginTop: 10 }}
-              onClick={openAuthModal}
+              onClick={() => signInWithGoogle()}
             >
-              Đăng nhập / Tạo tài khoản miễn phí
+              Đăng nhập bằng Google để lưu tiến độ
             </button>
           )}
         </div>
