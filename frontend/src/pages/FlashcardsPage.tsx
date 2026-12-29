@@ -27,6 +27,7 @@ type FlashcardLevelFilter = '1' | '2' | '3' | '4' | 'all';
 
 export function FlashcardsPage() {
   const { user, openAuthModal } = useAuth();
+  const userUid = user?.uid ?? null;
   const { activeLevel, setActiveLevel } = useLevel();
   const [searchParams] = useSearchParams();
 
@@ -90,7 +91,7 @@ export function FlashcardsPage() {
     } finally {
       setLoading(false);
     }
-  }, [level, lessonId, deckMode, user]);
+  }, [level, lessonId, deckMode, userUid]);
 
   useEffect(() => {
     loadDeck();
@@ -108,7 +109,7 @@ export function FlashcardsPage() {
     async (rating: 0 | 1 | 2 | 3) => {
       if (!currentCard) return;
 
-      if (user) {
+      if (userUid) {
         apiRequest('/flashcards/review', {
           method: 'POST',
           body: { vocabId: currentCard.id, rating },
@@ -134,7 +135,7 @@ export function FlashcardsPage() {
         setFlipped(false);
       }
     },
-    [currentCard, index, cards.length, user]
+    [currentCard, index, cards.length, userUid]
   );
 
   useEffect(() => {

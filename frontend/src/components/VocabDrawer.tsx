@@ -31,6 +31,8 @@ export function VocabDrawer({ word, onClose, onUpdated }: VocabDrawerProps) {
   const [bookmarked, setBookmarked] = useState(false);
   const [saving, setSaving] = useState(false);
 
+  const wordId = word?.id ?? null;
+
   useEffect(() => {
     if (!word) return;
     setStatus(word.status);
@@ -42,21 +44,26 @@ export function VocabDrawer({ word, onClose, onUpdated }: VocabDrawerProps) {
         setBookmarked(res.word.bookmarked);
       })
       .catch(() => setCharDetails([]));
-  }, [word]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [wordId]);
 
   if (!word) return null;
 
   const handleStatusChange = async (nextStatus: VocabItem['status']) => {
     const signed = await ensureSignedIn();
     if (!signed) return;
+    const prevStatus = status;
+    setStatus(nextStatus);
+    onUpdated?.({ id: word.id, status: nextStatus });
     setSaving(true);
     try {
       await apiRequest(`/vocabulary/${word.id}/status`, {
         method: 'POST',
         body: { status: nextStatus },
       });
-      setStatus(nextStatus);
-      onUpdated?.({ id: word.id, status: nextStatus });
+    } catch {
+      setStatus(prevStatus);
+      onUpdated?.({ id: word.id, status: prevStatus });
     } finally {
       setSaving(false);
     }
@@ -65,12 +72,21 @@ export function VocabDrawer({ word, onClose, onUpdated }: VocabDrawerProps) {
   const handleToggleBookmark = async () => {
     const signed = await ensureSignedIn();
     if (!signed) return;
-    const res = await apiRequest<{ bookmarked: boolean }>('/bookmarks/toggle', {
-      method: 'POST',
-      body: { itemType: 'vocab', itemId: word.id },
-    });
-    setBookmarked(res.bookmarked);
-    onUpdated?.({ id: word.id, bookmarked: res.bookmarked });
+    const prevBookmarked = bookmarked;
+    const optimistic = !prevBookmarked;
+    setBookmarked(optimistic);
+    onUpdated?.({ id: word.id, bookmarked: optimistic });
+    try {
+      const res = await apiRequest<{ bookmarked: boolean }>('/bookmarks/toggle', {
+        method: 'POST',
+        body: { itemType: 'vocab', itemId: word.id },
+      });
+      setBookmarked(res.bookmarked);
+      onUpdated?.({ id: word.id, bookmarked: res.bookmarked });
+    } catch {
+      setBookmarked(prevBookmarked);
+      onUpdated?.({ id: word.id, bookmarked: prevBookmarked });
+    }
   };
 
   const changeInfo = CHANGE_LABELS_VI[word.change];

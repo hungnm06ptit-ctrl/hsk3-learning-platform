@@ -8,6 +8,7 @@ import { HSK_LEVELS, HSK_LEVEL_META, useLevel } from '../context/LevelContext';
 
 export function LessonsPage() {
   const { user } = useAuth();
+  const userUid = user?.uid ?? null;
   const { activeLevel, setActiveLevel, meta } = useLevel();
   const [lessons, setLessons] = useState<LessonSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -17,7 +18,7 @@ export function LessonsPage() {
     apiRequest<{ lessons: LessonSummary[] }>(`/lessons?level=${activeLevel}`)
       .then((res) => setLessons(res.lessons))
       .finally(() => setLoading(false));
-  }, [user, activeLevel]);
+  }, [userUid, activeLevel]);
 
   const units = Array.from(new Set(lessons.map((l) => l.unit)));
 

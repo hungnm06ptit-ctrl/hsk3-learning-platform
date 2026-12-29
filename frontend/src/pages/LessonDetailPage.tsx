@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -37,11 +37,13 @@ export function LessonDetailPage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, ensureSignedIn } = useAuth();
+  const userUid = user?.uid ?? null;
   const { setActiveLevel } = useLevel();
 
   const initialTab = searchParams.get('tab');
   const [data, setData] = useState<LessonDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const loadedSlugRef = useRef<string | null>(null);
   const [tab, setTab] = useState<'vocab' | 'grammar' | 'writing' | 'reading'>(() =>
     initialTab === 'reading' || initialTab === 'grammar' || initialTab === 'writing' ? initialTab : 'vocab'
   );
@@ -51,17 +53,29 @@ export function LessonDetailPage() {
 
   useEffect(() => {
     if (!slug) return;
-    setLoading(true);
+    let cancelled = false;
+    if (loadedSlugRef.current !== slug) {
+      setLoading(true);
+    }
     apiRequest<LessonDetailResponse>(`/lessons/${slug}`)
       .then((res) => {
+        if (cancelled) return;
+        loadedSlugRef.current = slug;
         setData(res);
-        setSelectedChar(res.characters[0] || null);
+        setSelectedChar((prev) =>
+          prev && res.characters.some((c) => c.char === prev.char) ? prev : res.characters[0] || null
+        );
         if ([1, 2, 3, 4].includes(res.lesson.level)) {
           setActiveLevel(res.lesson.level as HskLevel);
         }
       })
-      .finally(() => setLoading(false));
-  }, [slug, user, setActiveLevel]);
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [slug, userUid, setActiveLevel]);
 
   if (loading || !data) {
     return <div className="surface surface-pad text-muted">Đang tải nội dung bài học...</div>;
@@ -93,7 +107,7 @@ export function LessonDetailPage() {
   };
 
   const handleCharQuizComplete = async (ch: string) => {
-    if (!user) return;
+    if (!userUid) return;
     const res = await apiRequest<{ practicedCount: number; quizPassed: boolean; mastered: boolean }>(
       `/characters/${encodeURIComponent(ch)}/practice`,
       { method: 'POST', body: { passedQuiz: true, mastered: true } }
@@ -113,9 +127,15 @@ export function LessonDetailPage() {
     e.stopPropagation();
     const signed = await ensureSignedIn();
     if (!signed) return;
-    const nextStatus = w.status === 'mastered' ? 'learning' : 'mastered';
-    await apiRequest(`/vocabulary/${w.id}/status`, { method: 'POST', body: { status: nextStatus } });
+    const prevStatus = w.status;
+    const nextStatus: VocabItem['status'] = prevStatus === 'mastered' ? 'learning' : 'mastered';
+    // Optimistic update for instant, smooth tick feedback without jitter
     handleVocabUpdated({ id: w.id, status: nextStatus });
+    try {
+      await apiRequest(`/vocabulary/${w.id}/status`, { method: 'POST', body: { status: nextStatus } });
+    } catch {
+      handleVocabUpdated({ id: w.id, status: prevStatus });
+    }
   };
 
   const masteredVocabCount = vocabulary.filter((v) => v.status === 'mastered').length;

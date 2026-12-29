@@ -18,6 +18,8 @@ import { HSK_LEVEL_META, useLevel, type HskLevel } from '../context/LevelContext
 
 export function OverviewPage() {
   const { user, signInWithGoogle } = useAuth();
+  const userUid = user?.uid ?? null;
+  const userDailyGoal = user?.dailyGoal ?? null;
   const { activeLevel, setActiveLevel, meta } = useLevel();
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -27,7 +29,7 @@ export function OverviewPage() {
     apiRequest<OverviewData>(`/overview?level=${activeLevel}`)
       .then(setData)
       .finally(() => setLoading(false));
-  }, [user, activeLevel]);
+  }, [userUid, userDailyGoal, activeLevel]);
 
   if (loading || !data) {
     return (

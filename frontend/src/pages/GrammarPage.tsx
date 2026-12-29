@@ -11,6 +11,7 @@ type GrammarLevelFilter = '1' | '2' | '3' | '4' | 'all';
 
 export function GrammarPage() {
   const { user } = useAuth();
+  const userUid = user?.uid ?? null;
   const { activeLevel, setActiveLevel } = useLevel();
   const [level, setLevel] = useState<GrammarLevelFilter>(String(activeLevel) as GrammarLevelFilter);
   const [category, setCategory] = useState('');
@@ -43,7 +44,7 @@ export function GrammarPage() {
     apiRequest<{ items: GrammarPoint[]; total: number }>(`/grammar?${params.toString()}`)
       .then((res) => setItems(res.items))
       .finally(() => setLoading(false));
-  }, [level, category, search, status, user]);
+  }, [level, category, search, status, userUid]);
 
   const handleUpdated = (upd: Partial<GrammarPoint> & { id: string }) => {
     setItems((prev) => prev.map((g) => (g.id === upd.id ? { ...g, ...upd } : g)));

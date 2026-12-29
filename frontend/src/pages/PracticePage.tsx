@@ -123,6 +123,7 @@ const MODE_LABELS: Record<string, string> = {
 
 export function PracticePage() {
   const { user } = useAuth();
+  const userUid = user?.uid ?? null;
   const { activeLevel, setActiveLevel } = useLevel();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -159,14 +160,14 @@ export function PracticePage() {
   }, [level]);
 
   const loadHistory = useCallback(() => {
-    if (!user) {
+    if (!userUid) {
       setHistory([]);
       return;
     }
     apiRequest<{ attempts: AttemptHistory[] }>('/quiz/history')
       .then((res) => setHistory(res.attempts))
       .catch(() => {});
-  }, [user]);
+  }, [userUid]);
 
   useEffect(() => {
     loadHistory();

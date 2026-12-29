@@ -30,6 +30,21 @@ function computeStandaloneUrl(): string {
   return url.toString();
 }
 
+function areUsersEqual(a: User | null, b: User | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  return (
+    a.uid === b.uid &&
+    a.email === b.email &&
+    a.photoURL === b.photoURL &&
+    a.displayName === b.displayName &&
+    a.dailyGoal === b.dailyGoal &&
+    a.streakDays === b.streakDays &&
+    a.lastStudyDate === b.lastStudyDate &&
+    (a.createdAt ?? null) === (b.createdAt ?? null)
+  );
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,6 +55,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const isEmbedded = typeof window !== 'undefined' && window.self !== window.top;
   const standaloneUrl = typeof window !== 'undefined' ? computeStandaloneUrl() : '';
 
+  const setUserIfChanged = useCallback((nextUser: User | null) => {
+    setUser((prev) => (areUsersEqual(prev, nextUser) ? prev : nextUser));
+  }, []);
+
   useEffect(() => {
     let profileUnsub: Unsubscribe | null = null;
 
@@ -48,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profileUnsub = null;
 
       if (!fbUser) {
-        setUser(null);
+        setUserIfChanged(null);
         setLoading(false);
         return;
       }
@@ -56,7 +75,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const fallbackName =
         fbUser.displayName || (fbUser.email ? fbUser.email.split('@')[0] : 'Học viên HSK 3');
 
-      setUser({
+      setUserIfChanged({
         uid: fbUser.uid,
         email: fbUser.email || '',
         photoURL: fbUser.photoURL || '',
@@ -69,7 +88,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Ensure profile exists via verified backend and subscribe live via Firestore Web SDK
       try {
         const res = await apiRequest<{ user: User }>('/auth/me');
-        setUser(res.user);
+        setUserIfChanged(res.user);
       } catch {
         // Profile listener below will also hydrate once available
       }
@@ -81,7 +100,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         (snap) => {
           if (snap.exists()) {
             const d = snap.data();
-            setUser({
+            setUserIfChanged({
               uid: fbUser.uid,
               email: fbUser.email || '',
               photoURL: fbUser.photoURL || '',
@@ -109,7 +128,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       profileUnsub?.();
       authUnsub();
     };
-  }, []);
+  }, [setUserIfChanged]);
 
   const signInWithGoogle = useCallback(async (): Promise<User | null> => {
     setAuthError('');

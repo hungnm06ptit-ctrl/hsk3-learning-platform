@@ -63,6 +63,7 @@ function formatTimer(sec: number): string {
 
 export function ExamsPage() {
   const { user } = useAuth();
+  const userUid = user?.uid ?? null;
   const { activeLevel, setActiveLevel } = useLevel();
 
   const [exams, setExams] = useState<RealExamSummary[]>([]);
@@ -90,14 +91,14 @@ export function ExamsPage() {
   }, [activeLevel]);
 
   const loadHistory = useCallback(() => {
-    if (!user) {
+    if (!userUid) {
       setHistory([]);
       return;
     }
     apiRequest<{ attempts: ExamHistoryItem[] }>('/quiz/history')
       .then((res) => setHistory(res.attempts.filter((a) => a.mode === 'real_exam')))
       .catch(() => {});
-  }, [user]);
+  }, [userUid]);
 
   useEffect(() => {
     loadHistory();

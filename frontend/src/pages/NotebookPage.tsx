@@ -58,6 +58,7 @@ interface BookmarksPayload {
 
 export function NotebookPage() {
   const { user, signInWithGoogle, updateProfile } = useAuth();
+  const userUid = user?.uid ?? null;
   const [data, setData] = useState<BookmarksPayload | null>(null);
   const [loading, setLoading] = useState(false);
   const [tab, setTab] = useState<'vocab' | 'grammar' | 'chars' | 'weak' | 'notes' | 'settings'>('vocab');
@@ -67,19 +68,23 @@ export function NotebookPage() {
   const [savedMsg, setSavedMsg] = useState('');
 
   useEffect(() => {
-    if (!user) {
+    if (!user) return;
+    setDisplayName(user.displayName);
+    setDailyGoal(user.dailyGoal);
+  }, [user?.displayName, user?.dailyGoal]);
+
+  useEffect(() => {
+    if (!userUid) {
       setData(null);
       return;
     }
-    setDisplayName(user.displayName);
-    setDailyGoal(user.dailyGoal);
     setLoading(true);
     apiRequest<BookmarksPayload>('/bookmarks')
       .then(setData)
       .finally(() => setLoading(false));
 
     // Real-time owner-scoped listener aligned with firestore.rules
-    const q = query(collection(db, 'bookmarks'), where('ownerId', '==', user.uid));
+    const q = query(collection(db, 'bookmarks'), where('ownerId', '==', userUid));
     const unsub = onSnapshot(
       q,
       () => {
@@ -97,7 +102,7 @@ export function NotebookPage() {
     );
 
     return () => unsub();
-  }, [user]);
+  }, [userUid]);
 
   const handleRemoveBookmark = async (itemType: 'vocab' | 'grammar' | 'char', itemId: string) => {
     await apiRequest('/bookmarks/toggle', {

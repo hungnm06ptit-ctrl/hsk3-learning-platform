@@ -25,6 +25,7 @@ function defaultScopeForLevel(lv: HskLevel): CharScope {
 
 export function CharactersPage() {
   const { user, ensureSignedIn } = useAuth();
+  const userUid = user?.uid ?? null;
   const { activeLevel } = useLevel();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -83,7 +84,7 @@ export function CharactersPage() {
         }
       })
       .finally(() => setLoading(false));
-  }, [scope, search, page, user, queryChar]);
+  }, [scope, search, page, userUid, queryChar]);
 
   const handleSelectChar = (c: HanziChar) => {
     setSelected(c);
@@ -91,7 +92,7 @@ export function CharactersPage() {
   };
 
   const handlePracticeComplete = async (ch: string) => {
-    if (!user) return;
+    if (!userUid) return;
     const res = await apiRequest<{ practicedCount: number; quizPassed: boolean; mastered: boolean }>(
       `/characters/${encodeURIComponent(ch)}/practice`,
       { method: 'POST', body: { passedQuiz: true, mastered: true } }
@@ -106,17 +107,34 @@ export function CharactersPage() {
     if (!selected) return;
     const signed = await ensureSignedIn();
     if (!signed) return;
-    const next = !selected.mastered;
-    const res = await apiRequest<{ practicedCount: number; quizPassed: boolean; mastered: boolean }>(
-      `/characters/${encodeURIComponent(selected.char)}/practice`,
-      { method: 'POST', body: { mastered: next } }
-    );
-    setSelected((prev) => (prev ? { ...prev, ...res } : prev));
+    const targetChar = selected.char;
+    const prevMastered = selected.mastered;
+    const next = !prevMastered;
+    setSelected((prev) => (prev && prev.char === targetChar ? { ...prev, mastered: next } : prev));
     setData((prev) =>
       prev
-        ? { ...prev, items: prev.items.map((item) => (item.char === selected.char ? { ...item, ...res } : item)) }
+        ? { ...prev, items: prev.items.map((item) => (item.char === targetChar ? { ...item, mastered: next } : item)) }
         : prev
     );
+    try {
+      const res = await apiRequest<{ practicedCount: number; quizPassed: boolean; mastered: boolean }>(
+        `/characters/${encodeURIComponent(targetChar)}/practice`,
+        { method: 'POST', body: { mastered: next } }
+      );
+      setSelected((prev) => (prev && prev.char === targetChar ? { ...prev, ...res } : prev));
+      setData((prev) =>
+        prev
+          ? { ...prev, items: prev.items.map((item) => (item.char === targetChar ? { ...item, ...res } : item)) }
+          : prev
+      );
+    } catch {
+      setSelected((prev) => (prev && prev.char === targetChar ? { ...prev, mastered: prevMastered } : prev));
+      setData((prev) =>
+        prev
+          ? { ...prev, items: prev.items.map((item) => (item.char === targetChar ? { ...item, mastered: prevMastered } : item)) }
+          : prev
+      );
+    }
   };
 
   const handleToggleBookmark = async () => {

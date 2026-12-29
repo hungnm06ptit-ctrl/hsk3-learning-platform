@@ -18,6 +18,7 @@ type VocabLevelFilter = '1' | '2' | '3' | '4' | 'all';
 
 export function VocabularyPage() {
   const { user } = useAuth();
+  const userUid = user?.uid ?? null;
   const { activeLevel, setActiveLevel } = useLevel();
   const [level, setLevel] = useState<VocabLevelFilter>(String(activeLevel) as VocabLevelFilter);
   const [search, setSearch] = useState('');
@@ -68,7 +69,7 @@ export function VocabularyPage() {
     apiRequest<VocabResponse>(`/vocabulary?${params.toString()}`)
       .then(setData)
       .finally(() => setLoading(false));
-  }, [level, debouncedSearch, topic, change, status, page, user]);
+  }, [level, debouncedSearch, topic, change, status, page, userUid]);
 
   const handleUpdated = (upd: Partial<VocabItem> & { id: string }) => {
     setData((prev) =>

@@ -20,6 +20,8 @@ export function GrammarModal({ grammar, onClose, onUpdated }: GrammarModalProps)
   const [saving, setSaving] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
 
+  const grammarId = grammar?.id ?? null;
+
   useEffect(() => {
     if (!grammar) return;
     setStatus(grammar.status);
@@ -27,24 +29,29 @@ export function GrammarModal({ grammar, onClose, onUpdated }: GrammarModalProps)
     setBookmarked(grammar.bookmarked);
     setSelectedOpt(null);
     setSavedNotice(false);
-  }, [grammar]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [grammarId]);
 
   if (!grammar) return null;
 
   const handleSaveProgress = async (nextStatus?: GrammarPoint['status']) => {
     const signed = await ensureSignedIn();
     if (!signed) return;
+    const prevStatus = status;
     const targetStatus = nextStatus || status;
+    setStatus(targetStatus);
+    onUpdated?.({ id: grammar.id, status: targetStatus, notes });
     setSaving(true);
     try {
       await apiRequest(`/grammar/${grammar.id}/progress`, {
         method: 'POST',
         body: { status: targetStatus, notes },
       });
-      setStatus(targetStatus);
-      onUpdated?.({ id: grammar.id, status: targetStatus, notes });
       setSavedNotice(true);
       window.setTimeout(() => setSavedNotice(false), 1800);
+    } catch {
+      setStatus(prevStatus);
+      onUpdated?.({ id: grammar.id, status: prevStatus, notes });
     } finally {
       setSaving(false);
     }
@@ -53,12 +60,21 @@ export function GrammarModal({ grammar, onClose, onUpdated }: GrammarModalProps)
   const handleToggleBookmark = async () => {
     const signed = await ensureSignedIn();
     if (!signed) return;
-    const res = await apiRequest<{ bookmarked: boolean }>('/bookmarks/toggle', {
-      method: 'POST',
-      body: { itemType: 'grammar', itemId: grammar.id },
-    });
-    setBookmarked(res.bookmarked);
-    onUpdated?.({ id: grammar.id, bookmarked: res.bookmarked });
+    const prevBookmarked = bookmarked;
+    const optimistic = !prevBookmarked;
+    setBookmarked(optimistic);
+    onUpdated?.({ id: grammar.id, bookmarked: optimistic });
+    try {
+      const res = await apiRequest<{ bookmarked: boolean }>('/bookmarks/toggle', {
+        method: 'POST',
+        body: { itemType: 'grammar', itemId: grammar.id },
+      });
+      setBookmarked(res.bookmarked);
+      onUpdated?.({ id: grammar.id, bookmarked: res.bookmarked });
+    } catch {
+      setBookmarked(prevBookmarked);
+      onUpdated?.({ id: grammar.id, bookmarked: prevBookmarked });
+    }
   };
 
   return (
