@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -8,9 +8,10 @@ import {
   CheckCircle2,
   Bookmark,
   PenTool,
+  BookOpenText,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
-import type { GrammarPoint, HanziChar, LessonSummary, VocabItem } from '../types';
+import type { GrammarPoint, HanziChar, LessonSummary, ReadingText, VocabItem } from '../types';
 import { useAuth } from '../context/AuthContext';
 import { useLevel, type HskLevel } from '../context/LevelContext';
 import { AudioButton } from '../components/AudioButton';
@@ -18,6 +19,7 @@ import { ToneText } from '../components/ToneText';
 import { VocabDrawer } from '../components/VocabDrawer';
 import { GrammarModal } from '../components/GrammarModal';
 import { HanziWriterPad } from '../components/HanziWriterPad';
+import { ReadingPassagePanel } from '../components/ReadingPassagePanel';
 import { CHANGE_LABELS_VI } from '../utils/tones';
 
 interface LessonDetailResponse {
@@ -25,19 +27,24 @@ interface LessonDetailResponse {
   vocabulary: VocabItem[];
   grammar: GrammarPoint[];
   characters: HanziChar[];
+  readingText: ReadingText | null;
   prevLesson: { id: number; level: number; order: number; slug: string; title: string } | null;
   nextLesson: { id: number; level: number; order: number; slug: string; title: string } | null;
 }
 
 export function LessonDetailPage() {
   const { slug } = useParams<{ slug: string }>();
+  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const { user, ensureSignedIn } = useAuth();
   const { setActiveLevel } = useLevel();
 
+  const initialTab = searchParams.get('tab');
   const [data, setData] = useState<LessonDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'vocab' | 'grammar' | 'writing'>('vocab');
+  const [tab, setTab] = useState<'vocab' | 'grammar' | 'writing' | 'reading'>(() =>
+    initialTab === 'reading' || initialTab === 'grammar' || initialTab === 'writing' ? initialTab : 'vocab'
+  );
   const [activeVocab, setActiveVocab] = useState<VocabItem | null>(null);
   const [activeGrammar, setActiveGrammar] = useState<GrammarPoint | null>(null);
   const [selectedChar, setSelectedChar] = useState<HanziChar | null>(null);
@@ -60,7 +67,7 @@ export function LessonDetailPage() {
     return <div className="surface surface-pad text-muted">Đang tải nội dung bài học...</div>;
   }
 
-  const { lesson, vocabulary, grammar, characters, prevLesson, nextLesson } = data;
+  const { lesson, vocabulary, grammar, characters, readingText, prevLesson, nextLesson } = data;
   const isLevel1 = lesson.level === 1;
 
   const handleVocabUpdated = (upd: Partial<VocabItem> & { id: string }) => {
@@ -139,6 +146,17 @@ export function LessonDetailPage() {
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            {readingText && (
+              <button
+                id="lesson-open-reading-btn"
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => setTab('reading')}
+              >
+                <BookOpenText size={15} />
+                <span>Đọc bài khóa</span>
+              </button>
+            )}
             <button
               id="lesson-flashcards-btn"
               type="button"
@@ -186,6 +204,16 @@ export function LessonDetailPage() {
         >
           {isLevel1 ? 'Chữ Hán nhận đọc' : 'Chữ Hán tập viết'} ({masteredCharsCount}/{characters.length})
         </button>
+        {readingText && (
+          <button
+            id="lesson-tab-reading"
+            type="button"
+            className={`tab-btn ${tab === 'reading' ? 'active' : ''}`}
+            onClick={() => setTab('reading')}
+          >
+            Bài khóa ({readingText.paragraphs.length} đoạn)
+          </button>
+        )}
       </div>
 
       {tab === 'vocab' && (
@@ -332,6 +360,14 @@ export function LessonDetailPage() {
             </div>
           )}
         </div>
+      )}
+
+      {tab === 'reading' && readingText && (
+        <ReadingPassagePanel
+          readingText={readingText}
+          lessonVocab={vocabulary}
+          onSelectVocab={setActiveVocab}
+        />
       )}
 
       {/* Prev / Next lesson navigation */}

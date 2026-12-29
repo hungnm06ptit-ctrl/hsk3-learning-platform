@@ -17,8 +17,12 @@
   - Đóng gói sẵn 100% dữ liệu thứ tự nét cho cả **1.096 chữ nhận đọc** và **400 chữ bắt buộc viết tay** (100 HSK 2, 150 HSK 3, 150 HSK 4), hỗ trợ mô phỏng nét và tự viết kiểm tra từng nét bằng `hanzi-writer`.
 - **Flashcard SRS thuật toán SM-2 theo từng cấp độ & bài học**:
   - Lên lịch ôn tập ngắt quãng thông minh (`Quên / Khó / Nhớ / Dễ`), hỗ trợ chế độ câu đục lỗ (Cloze), phím tắt (`Space`, `1–4`, `R`), chuỗi ngày học (Streak) và biểu đồ 14 ngày.
-- **Trung tâm Luyện tập & Đề thi thử chuẩn HSK 1–4 (30 câu tính giờ)**:
-  - 5 dạng luyện chuyên sâu (Từ vựng, Điền từ Cloze, Nghe hiểu, Ngữ pháp, Sắp xếp câu) + Đề thi thử 4 kỹ năng cho từng cấp độ HSK 1, 2, 3 và 4, chấm điểm tự động trên Backend, chữa bài chi tiết và lưu lịch sử thi.
+- **67 Bài khóa đọc hiểu hấp dẫn sau mỗi bài học (HSK 1–4)**:
+  - Mỗi bài học đều có 1 bài khóa nguyên bản giàu bối cảnh đời sống – văn hóa Trung Quốc, tự động chia cụm **3–4 đoạn chữ Hán kẹp ngay khối Pinyin tô màu thanh điệu & dịch nghĩa tiếng Việt** để dễ học và luyện tự đọc; tích hợp nghe cả bài/từng đoạn, nhấn trực tiếp từ vựng trong bài để mở ngăn từ điển, ghi chú văn hóa và câu hỏi đọc hiểu nhanh.
+- **Kho 8 Đề thi sát thật chuẩn HSK 3.0 (áp dụng từ 12/2026)**:
+  - 2 bộ đề hoàn chỉnh cho mỗi cấp (**HSK 1**: 40 câu / 35p / 200đ; **HSK 2**: 60 câu / 55p / 300đ có phần Viết ghép bộ thủ & điền chữ Hán; **HSK 3**: 70 câu / 78p / 300đ bỏ Pinyin & tự đặt câu; **HSK 4**: 70 câu / 80p / 300đ, Nghe 1 lần, điền câu vào đoạn văn & viết đoạn ≥80 chữ Hán), kèm mẹo phòng thi tổng hợp từ review thí sinh và phiếu điểm chi tiết chấm phía máy chủ.
+- **Trung tâm Luyện tập nhanh & Đề 30 câu (HSK 1–4)**:
+  - 5 dạng luyện chuyên sâu (Từ vựng, Điền từ Cloze, Nghe hiểu, Ngữ pháp, Sắp xếp câu) + Đề thi thử 30 câu tính giờ cho từng cấp độ, chữa bài chi tiết và lưu lịch sử thi.
 - **Đăng nhập Google & Sổ tay cá nhân**:
   - Khách vào học và xem toàn bộ giáo trình ngay lập tức; khi lưu tiến độ/đánh dấu sẽ bật **Đăng nhập bằng Google** (Firebase Auth) để đồng bộ trên mọi thiết bị.
 

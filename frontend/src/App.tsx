@@ -11,6 +11,7 @@ import { GrammarPage } from './pages/GrammarPage';
 import { CharactersPage } from './pages/CharactersPage';
 import { FlashcardsPage } from './pages/FlashcardsPage';
 import { PracticePage } from './pages/PracticePage';
+import { ExamsPage } from './pages/ExamsPage';
 import { NotebookPage } from './pages/NotebookPage';
 
 export default function App() {
@@ -28,6 +29,7 @@ export default function App() {
                 <Route path="/grammar" element={<GrammarPage />} />
                 <Route path="/characters" element={<CharactersPage />} />
                 <Route path="/flashcards" element={<FlashcardsPage />} />
+                <Route path="/exams" element={<ExamsPage />} />
                 <Route path="/practice" element={<PracticePage />} />
                 <Route path="/notebook" element={<NotebookPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />

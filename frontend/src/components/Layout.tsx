@@ -7,6 +7,7 @@ import {
   PenTool,
   Layers,
   ClipboardCheck,
+  Award,
   Bookmark,
   Sun,
   Moon,
@@ -22,12 +23,13 @@ import { AuthModal } from './AuthModal';
 
 const NAV_ITEMS = [
   { group: 'Học tập', to: '/', label: 'Tổng quan', icon: Compass, end: true },
-  { group: 'Học tập', to: '/lessons', label: 'Lộ trình Bài học', icon: BookOpen, badge: '67' },
+  { group: 'Học tập', to: '/lessons', label: 'Lộ trình & Bài khóa', icon: BookOpen, badge: '67' },
   { group: 'Kho kiến thức', to: '/vocabulary', label: 'Từ vựng HSK 1–4', icon: FileText, badge: '2000' },
   { group: 'Kho kiến thức', to: '/grammar', label: 'Ngữ pháp HSK 1–4', icon: BookOpen, badge: '286' },
   { group: 'Kho kiến thức', to: '/characters', label: 'Chữ Hán & Tập viết', icon: PenTool, badge: '400' },
+  { group: 'Ôn luyện & Thi', to: '/exams', label: 'Đề thi sát thật 3.0', icon: Award, badge: '8' },
   { group: 'Ôn luyện & Thi', to: '/flashcards', label: 'Flashcard SRS', icon: Layers },
-  { group: 'Ôn luyện & Thi', to: '/practice', label: 'Luyện tập & Thi thử', icon: ClipboardCheck },
+  { group: 'Ôn luyện & Thi', to: '/practice', label: 'Luyện nhanh kỹ năng', icon: ClipboardCheck },
   { group: 'Cá nhân', to: '/notebook', label: 'Sổ tay của tôi', icon: Bookmark },
 ];
 
@@ -40,12 +42,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const routeTitles: Record<string, string> = {
     '/': `Tổng quan lộ trình HSK ${activeLevel} (3.0)`,
-    '/lessons': `Lộ trình Bài học HSK ${activeLevel} (3.0)`,
+    '/lessons': `Lộ trình & Bài khóa HSK ${activeLevel} (3.0)`,
     '/vocabulary': 'Kho 2.000 Từ vựng HSK 1–4 (3.0)',
     '/grammar': 'Hệ thống 286 Ngữ pháp HSK 1–4',
     '/characters': 'Chữ Hán & Luyện viết thứ tự nét',
+    '/exams': `Đề thi sát thật HSK ${activeLevel} (Chuẩn 3.0)`,
     '/flashcards': 'Ôn tập Flashcard SRS (SM-2)',
-    '/practice': `Luyện tập & Đề thi thử HSK ${activeLevel}`,
+    '/practice': `Luyện nhanh kỹ năng HSK ${activeLevel}`,
     '/notebook': 'Sổ tay & Ghi chú cá nhân',
   };
 

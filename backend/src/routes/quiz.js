@@ -30,7 +30,7 @@ const submitSchema = z.object({
       })
     )
     .min(1)
-    .max(50),
+    .max(100),
 });
 
 export function createQuizRouter(store, { optionalAuth, requireAuth }) {

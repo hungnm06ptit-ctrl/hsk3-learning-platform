@@ -1316,6 +1316,409 @@
 }
 
 /* =========================================================
+   Bài khóa (Reading Texts with 3-4 Paragraph Study Blocks)
+   ========================================================= */
+.reading-root {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.reading-header-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.reading-title-zh {
+  font-size: clamp(1.55rem, 3vw, 2.05rem);
+  font-weight: 600;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.reading-title-py {
+  font-size: 0.96rem;
+  font-weight: 500;
+  display: block;
+}
+
+.reading-title-vi {
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-top: 4px;
+}
+
+.reading-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.reading-blocks-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.reading-segment-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.reading-hanzi-card {
+  padding: 18px 22px;
+}
+
+.reading-segment-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  flex-wrap: wrap;
+}
+
+.reading-para-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.reading-para-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  transition: background-color 160ms var(--ease);
+}
+
+.reading-para-row:hover {
+  background: var(--bg-canvas);
+}
+
+.reading-para-row.speaking {
+  background: var(--accent-primary-soft);
+  box-shadow: inset 3px 0 0 var(--accent-primary);
+}
+
+.reading-para-num {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--ink-subtle);
+  padding: 3px 7px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.reading-para-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.reading-speaker-badge {
+  display: inline-block;
+  font-family: var(--font-hanzi);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  margin-bottom: 4px;
+}
+
+.reading-zh-text {
+  font-size: 1.18rem;
+  line-height: 1.92;
+  color: var(--ink-primary);
+  letter-spacing: 0.01em;
+}
+
+.reading-vocab-hit {
+  display: inline;
+  padding: 0 2px;
+  margin: 0;
+  border: none;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  border-bottom: 2px dotted var(--accent-primary);
+  border-radius: 2px;
+  cursor: pointer;
+  transition: background-color 130ms var(--ease), color 130ms var(--ease);
+}
+
+.reading-vocab-hit:hover {
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+.reading-study-card {
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-left: 3.5px solid var(--accent-jade);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+
+.reading-study-head {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  text-align: left;
+  background: transparent;
+  transition: background-color 140ms var(--ease);
+}
+
+.reading-study-head:hover {
+  background: var(--bg-subtle);
+}
+
+.reading-study-list {
+  padding: 4px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.reading-study-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-top: 10px;
+}
+
+.reading-study-item + .reading-study-item {
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.reading-study-idx {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent-jade);
+  background: var(--accent-jade-soft);
+  padding: 2px 6px;
+  border-radius: var(--radius-sm);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.reading-study-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.reading-study-py {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  font-weight: 500;
+}
+
+.reading-study-vi {
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--ink-secondary);
+}
+
+.reading-key-vocab-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reading-vocab-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-canvas);
+  text-align: left;
+  transition: border-color 140ms var(--ease), background-color 140ms var(--ease);
+}
+
+.reading-vocab-chip:hover {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+}
+
+.reading-quiz-box {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+/* =========================================================
+   Realistic HSK 3.0 Exam Hall
+   ========================================================= */
+.exam-review-banner {
+  border-left: 4px solid var(--accent-primary);
+}
+
+.exam-tips-list {
+  margin: 10px 0 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.89rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.exam-speaking-callout {
+  margin-top: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  line-height: 1.55;
+}
+
+.exam-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 18px;
+}
+
+.exam-paper-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.exam-section-pills {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.exam-section-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  padding: 7px 11px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.exam-runner-bar {
+  position: sticky;
+  top: calc(var(--topbar-height) + 8px);
+  z-index: 20;
+  padding: 12px 18px;
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  box-shadow: var(--shadow-sm);
+}
+
+.exam-skill-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.exam-skill-tab {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  color: var(--ink-secondary);
+  font-size: 0.86rem;
+  transition: all 140ms var(--ease);
+}
+
+.exam-skill-tab:hover {
+  border-color: var(--border-strong);
+  color: var(--ink-primary);
+}
+
+.exam-skill-tab.active {
+  border-color: var(--accent-primary);
+  background: var(--accent-primary-soft);
+  color: var(--accent-primary);
+}
+
+.exam-audio-box {
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 16px;
+}
+
+.exam-wordbank {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: var(--accent-ochre-soft);
+  border: 1px solid var(--border-subtle);
+  margin-bottom: 14px;
+}
+
+.exam-passage-box {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-indigo);
+  margin-bottom: 16px;
+}
+
+.exam-writing-panel {
+  padding: 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+}
+
+.exam-model-box {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent-jade);
+}
+
+/* =========================================================
    Responsive Breakpoints
    ========================================================= */
 @media (max-width: 1024px) {

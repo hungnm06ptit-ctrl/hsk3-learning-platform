@@ -2,7 +2,7 @@
   "entities": {
     "CurriculumCatalog": {
       "title": "Curriculum Catalog Shard",
-      "description": "Server-managed official HSK 3.0 syllabus dataset shard (lessons, vocabulary levels 1-4, grammar points levels 1-4, characters levels 1-4).",
+      "description": "Server-managed official HSK 3.0 syllabus dataset shard (lessons, vocabulary levels 1-4, grammar points levels 1-4, characters levels 1-4, 67 lesson reading texts, and 8 full realistic HSK 3.0 mock exams).",
       "type": "object",
       "properties": {
         "kind": { "type": "string", "maxLength": 40 },
@@ -91,15 +91,19 @@
     },
     "QuizAttempt": {
       "title": "Quiz & Mock Exam Attempt",
-      "description": "Server-graded practice quiz or timed HSK 3.0 mock exam result (levels 1-4).",
+      "description": "Server-graded practice quiz or full realistic HSK 3.0 mock exam result (levels 1-4).",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "maxLength": 128 },
         "mode": { "type": "string", "maxLength": 32 },
         "level": { "type": "integer", "minimum": 1, "maximum": 4 },
         "lessonId": { "type": "integer", "minimum": 0, "maximum": 500 },
-        "totalQuestions": { "type": "integer", "minimum": 1, "maximum": 50 },
-        "correctCount": { "type": "integer", "minimum": 0, "maximum": 50 },
+        "examId": { "type": "string", "maxLength": 48 },
+        "examTitle": { "type": "string", "maxLength": 120 },
+        "hskScore": { "type": "integer", "minimum": 0, "maximum": 300 },
+        "maxHskScore": { "type": "integer", "minimum": 100, "maximum": 300 },
+        "totalQuestions": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "correctCount": { "type": "integer", "minimum": 0, "maximum": 100 },
         "scorePercent": { "type": "integer", "minimum": 0, "maximum": 100 },
         "durationSeconds": { "type": "integer", "minimum": 0, "maximum": 86400 },
         "sectionBreakdown": { "type": "array", "maxItems": 10 },

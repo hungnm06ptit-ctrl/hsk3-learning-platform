@@ -22,6 +22,8 @@ export interface LessonSummary {
   vocabCount: number;
   grammarCount: number;
   writingCharCount: number;
+  hasReadingText?: boolean;
+  readingTitle?: string;
   progress?: {
     vocabMastered: number;
     vocabLearning: number;
@@ -258,3 +260,164 @@ export interface OverviewData {
     created_at: string;
   }>;
 }
+
+export interface ReadingParagraph {
+  index: number;
+  speaker?: string;
+  zh: string;
+  pinyin: string;
+  vi: string;
+}
+
+export interface ReadingStudyBlock {
+  blockIndex: number;
+  fromParagraph: number;
+  toParagraph: number;
+  labelVi: string;
+}
+
+export interface ReadingKeyVocab {
+  id: string;
+  hanzi: string;
+  pinyin: string;
+  vi: string;
+}
+
+export interface ReadingQuestion {
+  prompt: string;
+  options: string[];
+  answer: string;
+  explanationVi: string;
+}
+
+export interface ReadingText {
+  id: string;
+  lessonId: number;
+  level: number;
+  order: number;
+  titleZh: string;
+  titlePinyin: string;
+  titleVi: string;
+  type: 'dialogue' | 'narrative' | string;
+  genreVi: string;
+  introVi: string;
+  paragraphs: ReadingParagraph[];
+  studyBlocks: ReadingStudyBlock[];
+  keyVocab: ReadingKeyVocab[];
+  culturalNoteVi: string;
+  questions: ReadingQuestion[];
+}
+
+export interface RealExamSection {
+  skill: 'listening' | 'reading' | 'writing';
+  label: string;
+  count: number;
+  minutes: number;
+  maxScore: number;
+}
+
+export interface RealExamSummary {
+  id: string;
+  code: string;
+  level: number;
+  setNumber: number;
+  title: string;
+  subtitle: string;
+  formatBadge: string;
+  timeLimitMinutes: number;
+  timeLimitSeconds?: number;
+  totalQuestions: number;
+  maxScore: number;
+  passScore: number;
+  showPinyin: boolean;
+  listeningPlaysAllowed: number;
+  sections: RealExamSection[];
+  reviewTipsVi: string[];
+  speakingNoteVi: string;
+}
+
+export interface RealExamOption {
+  key: string;
+  label: string;
+  pinyin?: string;
+}
+
+export interface RealExamQuestion {
+  qid: string;
+  number: number;
+  skill: 'listening' | 'reading' | 'writing';
+  part: number;
+  partTitle: string;
+  type: 'mcq' | 'char_fill' | 'sentence_write' | 'essay_write';
+  prompt: string;
+  promptPinyin?: string;
+  options?: RealExamOption[];
+  audioText?: string;
+  passage?: string;
+  passagePinyin?: string;
+  wordBank?: string[];
+  hintPinyin?: string;
+  targetWord?: string;
+  minChars?: number;
+  recommendedConnectors?: string[];
+}
+
+export interface RealExamDetail extends RealExamSummary {
+  timeLimitSeconds: number;
+  questions: RealExamQuestion[];
+}
+
+export interface RealExamGradedItem {
+  qid: string;
+  number: number;
+  skill: 'listening' | 'reading' | 'writing';
+  part: number;
+  partTitle: string;
+  type: 'mcq' | 'char_fill' | 'sentence_write' | 'essay_write';
+  prompt: string;
+  promptPinyin?: string;
+  passage?: string;
+  audioText?: string;
+  audioTranscript?: string;
+  audioPinyin?: string;
+  modelAnswer?: string;
+  modelPinyin?: string;
+  modelVi?: string;
+  targetWord?: string;
+  userAnswer: string;
+  correctAnswer: string;
+  isCorrect: boolean;
+  credit: number;
+  hanziCount?: number;
+  feedbackVi: string;
+  explanationVi: string;
+}
+
+export interface RealExamResult {
+  attemptId: string | null;
+  examId: string;
+  examCode: string;
+  examTitle: string;
+  level: number;
+  totalQuestions: number;
+  correctCount: number;
+  hskScore: number;
+  maxScore: number;
+  passScore: number;
+  scorePercent: number;
+  passed: boolean;
+  durationSeconds: number;
+  sectionBreakdown: Array<{
+    skill: string;
+    section: string;
+    total: number;
+    correct: number;
+    score: number;
+    maxScore: number;
+    percent: number;
+  }>;
+  speakingNoteVi: string;
+  graded: RealExamGradedItem[];
+  saved: boolean;
+}
+

@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ClipboardCheck,
   Headphones,
@@ -112,7 +112,8 @@ function getPracticeModes(level: HskLevel) {
 }
 
 const MODE_LABELS: Record<string, string> = {
-  mock_exam: 'Đề thi thử HSK 3.0',
+  real_exam: 'Đề thi sát thật HSK 3.0',
+  mock_exam: 'Đề thi thử nhanh 30 câu',
   vocab: 'Trắc nghiệm Từ vựng',
   cloze: 'Điền từ Cloze',
   listening: 'Luyện Nghe hiểu',
@@ -650,9 +651,13 @@ export function PracticePage() {
         <div>
           <h1>Luyện tập & Thi thử HSK {level} (Chuẩn 3.0)</h1>
           <p className="page-subtitle">
-            Chọn cấp độ HSK 1–4, kỹ năng muốn rèn luyện hoặc làm đề thi thử tổng hợp 30 câu tính giờ gồm Nghe hiểu, Điền từ, Ngữ pháp và Viết sắp xếp câu.
+            Chọn cấp độ HSK 1–4, kỹ năng muốn rèn luyện hoặc làm đề thi thử nhanh 30 câu. Muốn thi full 40–70 câu chuẩn CTI 12/2026? Hãy mở Kho Đề sát thật!
           </p>
         </div>
+        <Link to="/exams" className="btn btn-primary">
+          <Award size={15} />
+          <span>Kho 8 Đề thi sát thật 3.0</span>
+        </Link>
       </div>
 
       {/* Scope Config */}

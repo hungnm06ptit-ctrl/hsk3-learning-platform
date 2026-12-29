@@ -13,6 +13,8 @@ import { createCharactersRouter } from './routes/characters.js';
 import { createFlashcardsRouter } from './routes/flashcards.js';
 import { createBookmarksRouter } from './routes/bookmarks.js';
 import { createQuizRouter } from './routes/quiz.js';
+import { createTextsRouter } from './routes/texts.js';
+import { createExamsRouter } from './routes/exams.js';
 
 export function createApp(store) {
   const app = express();
@@ -32,6 +34,8 @@ export function createApp(store) {
           vocabulary: catalog.vocabulary.length,
           grammar: catalog.grammar.length,
           characters: catalog.characters.length,
+          texts: catalog.texts?.length || 0,
+          exams: catalog.exams?.length || 0,
         },
       });
     } catch (err) {
@@ -48,6 +52,8 @@ export function createApp(store) {
   app.use('/api/flashcards', createFlashcardsRouter(store, auth));
   app.use('/api/bookmarks', createBookmarksRouter(store, auth));
   app.use('/api/quiz', createQuizRouter(store, auth));
+  app.use('/api/texts', createTextsRouter(store, auth));
+  app.use('/api/exams', createExamsRouter(store, auth));
 
   if (fs.existsSync(config.frontendDistDir)) {
     app.use(express.static(config.frontendDistDir));

@@ -11,6 +11,8 @@ function createMockStore() {
   const vocabulary = JSON.parse(fs.readFileSync(path.join(config.seedDir, 'vocabulary.json'), 'utf8'));
   const grammar = JSON.parse(fs.readFileSync(path.join(config.seedDir, 'grammar.json'), 'utf8'));
   const characters = JSON.parse(fs.readFileSync(path.join(config.seedDir, 'characters.json'), 'utf8'));
+  const texts = JSON.parse(fs.readFileSync(path.join(config.seedDir, 'texts.json'), 'utf8'));
+  const exams = JSON.parse(fs.readFileSync(path.join(config.seedDir, 'exams.json'), 'utf8'));
 
   const catalog = {
     lessons,
@@ -22,6 +24,10 @@ function createMockStore() {
     grammarById: new Map(grammar.map((g) => [g.id, g])),
     characters,
     charByGlyph: new Map(characters.map((c) => [c.char, c])),
+    texts,
+    textByLessonId: new Map(texts.map((t) => [t.lesson_id, t])),
+    exams,
+    examById: new Map(exams.map((e) => [e.id, e])),
   };
 
   const profiles = new Map();
@@ -180,6 +186,8 @@ test('GET /api/health returns complete HSK 1-4 (3.0) counts', async () => {
   assert.equal(data.counts.vocabulary, 2000);
   assert.equal(data.counts.grammar, 286);
   assert.equal(data.counts.characters, 1096);
+  assert.equal(data.counts.texts, 67);
+  assert.equal(data.counts.exams, 8);
 });
 
 test('Overview: returns level-scoped stats and 4-level breakdown for HSK 1-4', async () => {
@@ -395,3 +403,86 @@ test('Quiz & Mock Exam: generates 30-question exams for HSK 1, 2, 3, and 4 and g
   assert.equal(hist.data.attempts.length, 1);
   assert.equal(hist.data.attempts[0].level, 4);
 });
+
+test('Reading Texts (Bài khóa): covers all 67 lessons with 3-4 paragraph study blocks', async () => {
+  const allRes = await reqJson('/api/texts');
+  assert.equal(allRes.status, 200);
+  assert.equal(allRes.data.texts.length, 67);
+
+  for (const lid of [101, 201, 1, 401, 425]) {
+    const lessonRes = await reqJson(`/api/lessons/${lid}`);
+    assert.equal(lessonRes.status, 200);
+    const rt = lessonRes.data.readingText;
+    assert.ok(rt, `Lesson ${lid} should include readingText`);
+    assert.ok(rt.paragraphs.length >= 6);
+    assert.ok(rt.studyBlocks.length >= 2);
+    for (const b of rt.studyBlocks) {
+      const span = b.toParagraph - b.fromParagraph + 1;
+      assert.ok(span >= 3 && span <= 4, `Study block span should be 3-4 paragraphs, got ${span}`);
+    }
+    assert.ok(rt.questions.length >= 2);
+  }
+});
+
+test('Realistic HSK 3.0 Exams: lists 8 papers, strips answers/transcripts on GET, and grades server-side on submit', async () => {
+  const listAll = await reqJson('/api/exams');
+  assert.equal(listAll.status, 200);
+  assert.equal(listAll.data.exams.length, 8);
+
+  for (const lv of [1, 2, 3, 4]) {
+    const byLv = await reqJson(`/api/exams?level=${lv}`);
+    assert.equal(byLv.status, 200);
+    assert.equal(byLv.data.exams.length, 2);
+  }
+
+  // Fetch HSK 4 Exam 1 and verify anti-cheat stripping
+  const getE4 = await reqJson('/api/exams/hsk4-real-01');
+  assert.equal(getE4.status, 200);
+  assert.equal(getE4.data.exam.questions.length, 70);
+  assert.equal(getE4.data.exam.listeningPlaysAllowed, 1);
+  assert.equal(getE4.data.exam.showPinyin, false);
+  for (const q of getE4.data.exam.questions) {
+    assert.equal(q.answer, undefined);
+    assert.equal(q.audioTranscript, undefined);
+    assert.equal(q.modelAnswer, undefined);
+  }
+
+  // Load ground truth from seed to test accurate server-side grading for HSK 4 (MCQ + sentence_write + 80-char essay)
+  const seedExams = JSON.parse(fs.readFileSync(path.join(config.seedDir, 'exams.json'), 'utf8'));
+  const e4Seed = seedExams.find((e) => e.id === 'hsk4-real-01');
+  const answers = {};
+  for (const q of e4Seed.questions) {
+    if (q.type === 'mcq') answers[q.qid] = q.answer;
+    else if (q.type === 'sentence_write') answers[q.qid] = q.modelAnswer;
+    else if (q.type === 'essay_write') answers[q.qid] = q.modelAnswer;
+  }
+
+  const subE4 = await reqJson('/api/exams/hsk4-real-01/submit', {
+    method: 'POST',
+    token: TOKEN,
+    body: { durationSeconds: 2100, answers },
+  });
+  assert.equal(subE4.status, 200);
+  assert.equal(subE4.data.hskScore, 300);
+  assert.equal(subE4.data.maxScore, 300);
+  assert.equal(subE4.data.passed, true);
+  assert.equal(subE4.data.saved, true);
+  assert.ok(subE4.data.graded[0].audioTranscript.length > 0);
+  assert.ok(subE4.data.graded[69].modelAnswer.length >= 80);
+
+  // Also test HSK 2 char_fill grading
+  const e2Seed = seedExams.find((e) => e.id === 'hsk2-real-01');
+  const e2Ans = {};
+  for (const q of e2Seed.questions) {
+    e2Ans[q.qid] = q.answer;
+  }
+  const subE2 = await reqJson('/api/exams/hsk2-real-01/submit', {
+    method: 'POST',
+    token: TOKEN,
+    body: { durationSeconds: 1800, answers: e2Ans },
+  });
+  assert.equal(subE2.status, 200);
+  assert.equal(subE2.data.hskScore, 300);
+  assert.equal(subE2.data.passed, true);
+});
+

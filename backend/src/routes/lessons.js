@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { formatReadingText } from './texts.js';
 
 export function createLessonsRouter(store, { optionalAuth }) {
   const router = Router();
@@ -55,6 +56,7 @@ export function createLessonsRouter(store, { optionalAuth }) {
         const totalItems = l.vocab_count + l.grammar_count + l.writing_char_count;
         const doneItems = vs.mastered + gm + cm;
         const completionPercent = totalItems > 0 ? Math.min(100, Math.round((doneItems / totalItems) * 100)) : 0;
+        const rt = catalog.textByLessonId?.get(l.id);
 
         return {
           id: l.id,
@@ -69,6 +71,8 @@ export function createLessonsRouter(store, { optionalAuth }) {
           vocabCount: l.vocab_count,
           grammarCount: l.grammar_count,
           writingCharCount: l.writing_char_count,
+          hasReadingText: Boolean(rt),
+          readingTitle: rt?.title_vi || '',
           progress: {
             vocabMastered: vs.mastered,
             vocabLearning: vs.learning,
@@ -187,6 +191,7 @@ export function createLessonsRouter(store, { optionalAuth }) {
           };
         });
 
+      const readingText = formatReadingText(catalog.textByLessonId?.get(lesson.id));
       const prevLesson = catalog.lessons.find((l) => l.level === lessonLevel && l.order === lesson.order - 1) || null;
       const nextLesson = catalog.lessons.find((l) => l.level === lessonLevel && l.order === lesson.order + 1) || null;
 
@@ -208,6 +213,7 @@ export function createLessonsRouter(store, { optionalAuth }) {
         vocabulary,
         grammar,
         characters,
+        readingText,
         prevLesson: prevLesson ? { id: prevLesson.id, level: prevLesson.level, order: prevLesson.order, slug: prevLesson.slug, title: prevLesson.title } : null,
         nextLesson: nextLesson ? { id: nextLesson.id, level: nextLesson.level, order: nextLesson.order, slug: nextLesson.slug, title: nextLesson.title } : null,
       });

@@ -10,7 +10,7 @@ function loadSeedJson(filename) {
   return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
 }
 
-const CATALOG_VERSION = '3.0-2026-hsk1-4';
+const CATALOG_VERSION = '3.0-2026-hsk1-4-v2';
 
 export class FirestoreStore {
   constructor(firestore, adminAuth) {
@@ -69,6 +69,13 @@ export class FirestoreStore {
       'grammar_3_4',
       'chars_1_3',
       'chars_4',
+      'texts_1_2',
+      'texts_3',
+      'texts_4',
+      'exams_l1',
+      'exams_l2',
+      'exams_l3',
+      'exams_l4',
     ];
     const refs = shardIds.map((id) => this.db.collection('curriculum_catalog').doc(id));
     const snaps = await Promise.all(refs.map((r) => r.get()));
@@ -89,6 +96,8 @@ export class FirestoreStore {
       const vocabulary = loadSeedJson('vocabulary.json');
       const grammar = loadSeedJson('grammar.json');
       const characters = loadSeedJson('characters.json');
+      const texts = loadSeedJson('texts.json');
+      const exams = loadSeedJson('exams.json');
 
       const vocabL4 = vocabulary.filter((w) => w.level === 4);
       const midL4 = Math.ceil(vocabL4.length / 2);
@@ -104,6 +113,13 @@ export class FirestoreStore {
         grammar_3_4: grammar.filter((g) => g.level >= 3),
         chars_1_3: characters.filter((c) => c.char_level <= 3),
         chars_4: characters.filter((c) => c.char_level >= 4),
+        texts_1_2: texts.filter((t) => t.level <= 2),
+        texts_3: texts.filter((t) => t.level === 3),
+        texts_4: texts.filter((t) => t.level === 4),
+        exams_l1: exams.filter((e) => e.level === 1),
+        exams_l2: exams.filter((e) => e.level === 2),
+        exams_l3: exams.filter((e) => e.level === 3),
+        exams_l4: exams.filter((e) => e.level === 4),
       };
 
       const nowIso = new Date().toISOString();
@@ -139,6 +155,15 @@ export class FirestoreStore {
       (a, b) => a.level - b.level || a.order - b.order
     );
     const characters = [...byId.get('chars_1_3'), ...byId.get('chars_4')];
+    const texts = [...byId.get('texts_1_2'), ...byId.get('texts_3'), ...byId.get('texts_4')].sort(
+      (a, b) => a.level - b.level || a.order - b.order
+    );
+    const exams = [
+      ...byId.get('exams_l1'),
+      ...byId.get('exams_l2'),
+      ...byId.get('exams_l3'),
+      ...byId.get('exams_l4'),
+    ].sort((a, b) => a.level - b.level || a.setNumber - b.setNumber);
 
     return {
       lessons,
@@ -150,6 +175,10 @@ export class FirestoreStore {
       grammarById: new Map(grammar.map((g) => [g.id, g])),
       characters,
       charByGlyph: new Map(characters.map((c) => [c.char, c])),
+      texts,
+      textByLessonId: new Map(texts.map((t) => [t.lesson_id, t])),
+      exams,
+      examById: new Map(exams.map((e) => [e.id, e])),
     };
   }
 
@@ -328,6 +357,10 @@ export class FirestoreStore {
       scorePercent: Number(attempt.scorePercent),
       durationSeconds: Number(attempt.durationSeconds || 0),
       sectionBreakdown: Array.isArray(attempt.sectionBreakdown) ? attempt.sectionBreakdown.slice(0, 10) : [],
+      ...(attempt.examId ? { examId: String(attempt.examId).slice(0, 48) } : {}),
+      ...(attempt.examTitle ? { examTitle: String(attempt.examTitle).slice(0, 120) } : {}),
+      ...(attempt.hskScore !== undefined ? { hskScore: Number(attempt.hskScore) } : {}),
+      ...(attempt.maxHskScore !== undefined ? { maxHskScore: Number(attempt.maxHskScore) } : {}),
       createdAt: new Date().toISOString(),
     };
     await ref.set(payload);

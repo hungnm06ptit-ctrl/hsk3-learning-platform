@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookOpen, FileText, PenTool, ArrowRight } from 'lucide-react';
+import { BookOpen, BookOpenText, FileText, PenTool, ArrowRight } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { LessonSummary } from '../types';
 import { useAuth } from '../context/AuthContext';
@@ -32,8 +32,8 @@ export function LessonsPage() {
             {meta.summary}
           </p>
         </div>
-        <Link to="/practice" className="btn btn-secondary">
-          Thi thử tổng hợp {meta.label}
+        <Link to="/exams" className="btn btn-primary">
+          Đề thi sát thật {meta.label} (3.0)
         </Link>
       </div>
 
@@ -92,6 +92,11 @@ export function LessonsPage() {
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <PenTool size={13} /> {lesson.writingCharCount} {lesson.level === 1 ? 'chữ đọc' : 'chữ viết'}
                         </span>
+                        {lesson.hasReadingText && (
+                          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4, color: 'var(--accent-jade)', fontWeight: 500 }}>
+                            <BookOpenText size={13} /> 1 bài khóa
+                          </span>
+                        )}
                       </div>
 
                       <div style={{ marginTop: 'auto', paddingTop: 6 }}>
