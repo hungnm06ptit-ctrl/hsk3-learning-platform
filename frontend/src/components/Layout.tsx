@@ -17,38 +17,40 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { HSK_LEVELS, useLevel } from '../context/LevelContext';
 import { AuthModal } from './AuthModal';
 
 const NAV_ITEMS = [
   { group: 'Học tập', to: '/', label: 'Tổng quan', icon: Compass, end: true },
-  { group: 'Học tập', to: '/lessons', label: 'Lộ trình 20 Bài', icon: BookOpen, badge: '20' },
-  { group: 'Kho kiến thức', to: '/vocabulary', label: 'Từ vựng HSK 3.0', icon: FileText, badge: '1000' },
-  { group: 'Kho kiến thức', to: '/grammar', label: 'Ngữ pháp HSK 3.0', icon: BookOpen, badge: '81+' },
-  { group: 'Kho kiến thức', to: '/characters', label: 'Chữ Hán & Tập viết', icon: PenTool, badge: '150' },
+  { group: 'Học tập', to: '/lessons', label: 'Lộ trình Bài học', icon: BookOpen, badge: '67' },
+  { group: 'Kho kiến thức', to: '/vocabulary', label: 'Từ vựng HSK 1–4', icon: FileText, badge: '2000' },
+  { group: 'Kho kiến thức', to: '/grammar', label: 'Ngữ pháp HSK 1–4', icon: BookOpen, badge: '286' },
+  { group: 'Kho kiến thức', to: '/characters', label: 'Chữ Hán & Tập viết', icon: PenTool, badge: '400' },
   { group: 'Ôn luyện & Thi', to: '/flashcards', label: 'Flashcard SRS', icon: Layers },
   { group: 'Ôn luyện & Thi', to: '/practice', label: 'Luyện tập & Thi thử', icon: ClipboardCheck },
   { group: 'Cá nhân', to: '/notebook', label: 'Sổ tay của tôi', icon: Bookmark },
 ];
 
-const ROUTE_TITLES: Record<string, string> = {
-  '/': 'Tổng quan lộ trình HSK 3 (3.0)',
-  '/lessons': 'Lộ trình 20 Bài học HSK 3.0',
-  '/vocabulary': 'Kho 1.000 Từ vựng HSK 3.0',
-  '/grammar': 'Hệ thống Ngữ pháp HSK 3.0',
-  '/characters': 'Chữ Hán & Luyện viết thứ tự nét',
-  '/flashcards': 'Ôn tập Flashcard SRS (SM-2)',
-  '/practice': 'Luyện tập & Đề thi thử HSK 3.0',
-  '/notebook': 'Sổ tay & Ghi chú cá nhân',
-};
-
 export function Layout({ children }: { children: React.ReactNode }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const { user, openAuthModal, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { activeLevel, setActiveLevel } = useLevel();
   const location = useLocation();
 
+  const routeTitles: Record<string, string> = {
+    '/': `Tổng quan lộ trình HSK ${activeLevel} (3.0)`,
+    '/lessons': `Lộ trình Bài học HSK ${activeLevel} (3.0)`,
+    '/vocabulary': 'Kho 2.000 Từ vựng HSK 1–4 (3.0)',
+    '/grammar': 'Hệ thống 286 Ngữ pháp HSK 1–4',
+    '/characters': 'Chữ Hán & Luyện viết thứ tự nét',
+    '/flashcards': 'Ôn tập Flashcard SRS (SM-2)',
+    '/practice': `Luyện tập & Đề thi thử HSK ${activeLevel}`,
+    '/notebook': 'Sổ tay & Ghi chú cá nhân',
+  };
+
   const currentTitle =
-    ROUTE_TITLES[location.pathname] ||
+    routeTitles[location.pathname] ||
     (location.pathname.startsWith('/lessons/') ? 'Chi tiết bài học HSK 3.0' : 'HánNgữ HSK 3.0');
 
   const groups = ['Học tập', 'Kho kiến thức', 'Ôn luyện & Thi', 'Cá nhân'];
@@ -67,7 +69,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </div>
           <div className="brand-meta">
             <span className="brand-name">HánNgữ HSK 3.0</span>
-            <span className="brand-sub">Chuẩn HSK 3.0 (2026)</span>
+            <span className="brand-sub">Trọn bộ HSK 1–4 (2026)</span>
           </div>
         </div>
 
@@ -134,7 +136,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
       <div className="main-area">
         <header className="topbar">
-          <div className="topbar-left">
+          <div className="topbar-left" style={{ minWidth: 0 }}>
             <button
               id="mobile-menu-toggle"
               type="button"
@@ -144,12 +146,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
             >
               <Menu size={20} />
             </button>
-            <span style={{ fontWeight: 600, fontSize: '0.92rem', color: 'var(--ink-secondary)' }}>
-              {currentTitle}
-            </span>
+            <span className="topbar-title-text">{currentTitle}</span>
           </div>
 
           <div className="topbar-right">
+            <div className="level-switcher" role="group" aria-label="Chọn giáo trình HSK 3.0">
+              {HSK_LEVELS.map((lv) => (
+                <button
+                  key={lv}
+                  id={`global-hsk-level-${lv}`}
+                  type="button"
+                  className={`level-pill ${activeLevel === lv ? 'active' : ''}`}
+                  onClick={() => setActiveLevel(lv)}
+                  aria-pressed={activeLevel === lv}
+                >
+                  HSK {lv}
+                </button>
+              ))}
+            </div>
+
             <button
               id="theme-toggle-btn"
               type="button"

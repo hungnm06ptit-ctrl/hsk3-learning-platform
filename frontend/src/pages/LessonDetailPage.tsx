@@ -12,6 +12,7 @@ import {
 import { apiRequest } from '../api/client';
 import type { GrammarPoint, HanziChar, LessonSummary, VocabItem } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { useLevel, type HskLevel } from '../context/LevelContext';
 import { AudioButton } from '../components/AudioButton';
 import { ToneText } from '../components/ToneText';
 import { VocabDrawer } from '../components/VocabDrawer';
@@ -24,14 +25,15 @@ interface LessonDetailResponse {
   vocabulary: VocabItem[];
   grammar: GrammarPoint[];
   characters: HanziChar[];
-  prevLesson: { id: number; slug: string; title: string } | null;
-  nextLesson: { id: number; slug: string; title: string } | null;
+  prevLesson: { id: number; level: number; order: number; slug: string; title: string } | null;
+  nextLesson: { id: number; level: number; order: number; slug: string; title: string } | null;
 }
 
 export function LessonDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
   const { user, ensureSignedIn } = useAuth();
+  const { setActiveLevel } = useLevel();
 
   const [data, setData] = useState<LessonDetailResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -47,15 +49,19 @@ export function LessonDetailPage() {
       .then((res) => {
         setData(res);
         setSelectedChar(res.characters[0] || null);
+        if ([1, 2, 3, 4].includes(res.lesson.level)) {
+          setActiveLevel(res.lesson.level as HskLevel);
+        }
       })
       .finally(() => setLoading(false));
-  }, [slug, user]);
+  }, [slug, user, setActiveLevel]);
 
   if (loading || !data) {
     return <div className="surface surface-pad text-muted">Đang tải nội dung bài học...</div>;
   }
 
   const { lesson, vocabulary, grammar, characters, prevLesson, nextLesson } = data;
+  const isLevel1 = lesson.level === 1;
 
   const handleVocabUpdated = (upd: Partial<VocabItem> & { id: string }) => {
     setData((prev) =>
@@ -114,15 +120,17 @@ export function LessonDetailPage() {
       <div style={{ marginBottom: 14 }}>
         <Link to="/lessons" className="btn btn-ghost btn-sm" style={{ paddingLeft: 0 }}>
           <ArrowLeft size={15} />
-          <span>Quay lại lộ trình 20 bài</span>
+          <span>Quay lại lộ trình HSK {lesson.level}</span>
         </Link>
       </div>
 
       <div className="surface surface-pad" style={{ marginBottom: 22 }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: 16, alignItems: 'flex-start' }}>
           <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-              <span className="lesson-num">BÀI {String(lesson.order).padStart(2, '0')}</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8, flexWrap: 'wrap' }}>
+              <span className="lesson-num">
+                HSK {lesson.level} · BÀI {String(lesson.order).padStart(2, '0')}
+              </span>
               <span className="text-muted" style={{ fontSize: '0.84rem' }}>{lesson.unit}</span>
               <span className="lesson-zh">· {lesson.titleZh}</span>
             </div>
@@ -135,7 +143,7 @@ export function LessonDetailPage() {
               id="lesson-flashcards-btn"
               type="button"
               className="btn btn-secondary btn-sm"
-              onClick={() => navigate(`/flashcards?lesson=${lesson.id}`)}
+              onClick={() => navigate(`/flashcards?level=${lesson.level}&lesson=${lesson.id}`)}
             >
               <Layers size={15} />
               <span>Flashcard bài này</span>
@@ -144,7 +152,7 @@ export function LessonDetailPage() {
               id="lesson-quiz-btn"
               type="button"
               className="btn btn-primary btn-sm"
-              onClick={() => navigate(`/practice?mode=lesson_test&lesson=${lesson.id}`)}
+              onClick={() => navigate(`/practice?mode=lesson_test&level=${lesson.level}&lesson=${lesson.id}`)}
             >
               <ClipboardCheck size={15} />
               <span>Kiểm tra cuối bài (12 câu)</span>
@@ -176,7 +184,7 @@ export function LessonDetailPage() {
           className={`tab-btn ${tab === 'writing' ? 'active' : ''}`}
           onClick={() => setTab('writing')}
         >
-          Chữ Hán tập viết ({masteredCharsCount}/{characters.length})
+          {isLevel1 ? 'Chữ Hán nhận đọc' : 'Chữ Hán tập viết'} ({masteredCharsCount}/{characters.length})
         </button>
       </div>
 
@@ -266,7 +274,9 @@ export function LessonDetailPage() {
         <div className="chars-layout">
           <div>
             <p className="text-muted" style={{ fontSize: '0.88rem', marginBottom: 14 }}>
-              Chọn từng chữ Hán bắt buộc viết tay của Bài {lesson.order} để xem thứ tự nét và tự viết kiểm tra ngay bên phải.
+              {isLevel1
+                ? `Chọn từng chữ Hán nhận đọc của HSK 1 · Bài ${lesson.order} để xem thứ tự nét và tập viết làm quen ngay bên phải.`
+                : `Chọn từng chữ Hán bắt buộc viết tay của HSK ${lesson.level} · Bài ${lesson.order} để xem thứ tự nét và tự viết kiểm tra ngay bên phải.`}
             </p>
             <div className="char-tile-grid">
               {characters.map((c) => (
@@ -287,8 +297,9 @@ export function LessonDetailPage() {
             <div className="stroke-studio">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                 <div>
-                  <span className="badge badge-primary">
-                    <PenTool size={11} /> Bắt buộc viết HSK 3
+                  <span className={`badge ${isLevel1 ? 'badge-indigo' : 'badge-primary'}`}>
+                    <PenTool size={11} />{' '}
+                    {isLevel1 ? 'Chữ nhận đọc HSK 1' : `Bắt buộc viết HSK ${lesson.level}`}
                   </span>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginTop: 6 }}>
                     <span className="hanzi-display" style={{ fontSize: '2rem' }}>{selectedChar.char}</span>
@@ -328,14 +339,14 @@ export function LessonDetailPage() {
         {prevLesson ? (
           <Link to={`/lessons/${prevLesson.slug}`} className="btn btn-secondary">
             <ArrowLeft size={15} />
-            <span>Bài {prevLesson.id}: {prevLesson.title}</span>
+            <span>Bài {prevLesson.order}: {prevLesson.title}</span>
           </Link>
         ) : (
           <div />
         )}
         {nextLesson && (
           <Link to={`/lessons/${nextLesson.slug}`} className="btn btn-primary">
-            <span>Bài {nextLesson.id}: {nextLesson.title}</span>
+            <span>Bài {nextLesson.order}: {nextLesson.title}</span>
             <ArrowRight size={15} />
           </Link>
         )}

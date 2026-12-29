@@ -1,6 +1,381 @@
 [
   {
+    "id": 101,
+    "level": 1,
+    "slug": "hsk1-chao-hoi-va-xung-ho",
+    "order": 1,
+    "unit": "HSK 1 · Nhập môn giao tiếp",
+    "title": "Chào hỏi, Xưng hô & Giới thiệu bản thân",
+    "title_zh": "问候与称呼",
+    "description": "Làm quen các câu chào hỏi, đại từ nhân xưng, phương vị từ và động từ năng nguyện 会/能/想/要.",
+    "topics": [
+      "family",
+      "daily"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 13
+  },
+  {
+    "id": 102,
+    "level": 1,
+    "slug": "hsk1-so-dem-va-luong-tu",
+    "order": 2,
+    "unit": "HSK 1 · Nhập môn giao tiếp",
+    "title": "Số đếm, Tuổi tác & Lượng từ cơ bản",
+    "title_zh": "数字与量词",
+    "description": "Nắm vững số từ 0–100, đại từ chỉ thị 这/那 và các danh lượng từ dùng hằng ngày (个, 本, 杯, 口).",
+    "topics": [
+      "number",
+      "daily"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 10
+  },
+  {
+    "id": 103,
+    "level": 1,
+    "slug": "hsk1-thoi-gian-va-lich-trinh",
+    "order": 3,
+    "unit": "HSK 1 · Nhập môn giao tiếp",
+    "title": "Giờ giấc, Ngày tháng & Thói quen",
+    "title_zh": "时间与作息",
+    "description": "Cách hỏi giờ, nói ngày tháng và dùng phó từ mức độ (很, 非常, 太), phạm vi (都) và thời gian (正在).",
+    "topics": [
+      "time"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 8
+  },
+  {
+    "id": 104,
+    "level": 1,
+    "slug": "hsk1-gia-dinh-va-ban-be",
+    "order": 4,
+    "unit": "HSK 1 · Đời sống hằng ngày",
+    "title": "Gia đình, Bạn bè & Trường lớp",
+    "title_zh": "家庭与校园",
+    "description": "Từ vựng thành viên gia đình, lớp học; thành thạo phó từ phủ định 不/没/别 và giới từ 从/在.",
+    "topics": [
+      "family",
+      "school"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 8
+  },
+  {
+    "id": 105,
+    "level": 1,
+    "slug": "hsk1-am-thuc-va-do-uong",
+    "order": 5,
+    "unit": "HSK 1 · Đời sống hằng ngày",
+    "title": "Ăn uống, Món ăn & Quán ăn",
+    "title_zh": "饮食与点餐",
+    "description": "Gọi món, uống trà/cà phê, hoa quả cơ bản; luyện giới từ 跟/和, so sánh 比 và trợ từ 的.",
+    "topics": [
+      "food"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 18
+  },
+  {
+    "id": 106,
+    "level": 1,
+    "slug": "hsk1-mua-sam-va-gia-ca",
+    "order": 6,
+    "unit": "HSK 1 · Đời sống hằng ngày",
+    "title": "Mua sắm, Tiền tệ & Đồ dùng",
+    "title_zh": "购物与物品",
+    "description": "Hỏi giá tiền, mua đồ cơ bản; nắm chắc trợ từ 了, trợ từ ngữ khí 吗/吧/呢 và đoản ngữ số lượng.",
+    "topics": [
+      "shopping",
+      "daily"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 18
+  },
+  {
+    "id": 107,
+    "level": 1,
+    "slug": "hsk1-dia-diem-va-di-lai",
+    "order": 7,
+    "unit": "HSK 1 · Sinh hoạt & Di chuyển",
+    "title": "Địa điểm, Phương hướng & Đi lại",
+    "title_zh": "地点与出行",
+    "description": "Hỏi đường, đi xe, bệnh viện, ga tàu; cấu trúc chủ ngữ, vị ngữ, tân ngữ, định ngữ và trạng ngữ.",
+    "topics": [
+      "place",
+      "travel"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 15
+  },
+  {
+    "id": 108,
+    "level": 1,
+    "slug": "hsk1-hoc-tap-va-ngon-ngu",
+    "order": 8,
+    "unit": "HSK 1 · Sinh hoạt & Di chuyển",
+    "title": "Học tiếng Trung, Đọc viết & Bài tập",
+    "title_zh": "学习汉语",
+    "description": "Từ vựng lớp học, nghe nói đọc viết; phân biệt câu vị ngữ động từ, tính từ, câu trần thuật & không chủ-vị.",
+    "topics": [
+      "school"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 5
+  },
+  {
+    "id": 109,
+    "level": 1,
+    "slug": "hsk1-thoi-tiet-va-suc-khoe",
+    "order": 9,
+    "unit": "HSK 1 · Sinh hoạt & Di chuyển",
+    "title": "Thời tiết, Mùa & Sức khỏe",
+    "title_zh": "天气与健康",
+    "description": "Nói về nắng mưa, nóng lạnh, khám bệnh; luyện câu nghi vấn, câu cầu khiến, cảm thán và câu chữ 是.",
+    "topics": [
+      "weather",
+      "health",
+      "nature"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 16
+  },
+  {
+    "id": 110,
+    "level": 1,
+    "slug": "hsk1-cong-viec-va-giao-tiep",
+    "order": 10,
+    "unit": "HSK 1 · Giao tiếp căn bản",
+    "title": "Công việc, Điện thoại & Cuộc hẹn",
+    "title_zh": "工作与联系",
+    "description": "Gọi điện, làm việc, hẹn gặp; làm chủ câu chữ 有, câu so sánh 比, câu phức song song và 了 biến đổi.",
+    "topics": [
+      "work",
+      "tech"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 16
+  },
+  {
+    "id": 111,
+    "level": 1,
+    "slug": "hsk1-so-thich-va-giai-tri",
+    "order": 11,
+    "unit": "HSK 1 · Giao tiếp căn bản",
+    "title": "Sở thích, Thể thao & Giải trí",
+    "title_zh": "爱好与休闲",
+    "description": "Xem phim, nghe nhạc, chơi bóng, đi chơi; luyện thể hoàn thành 了, thể tiếp diễn 正在...呢, tiền tệ và thời gian.",
+    "topics": [
+      "sports",
+      "culture",
+      "emotion"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 14
+  },
+  {
+    "id": 112,
+    "level": 1,
+    "slug": "hsk1-tong-on-giao-tiep-hsk1",
+    "order": 12,
+    "unit": "HSK 1 · Giao tiếp căn bản",
+    "title": "Tổng ôn 4 mẫu câu hỏi & Hư từ HSK 1",
+    "title_zh": "一级总复习",
+    "description": "Hệ thống lại các từ chức năng cốt lõi và 4 cách đặt câu hỏi chuẩn HSK 1 (吗, đại từ hỏi, 还是, chính phản).",
+    "topics": [
+      "grammar",
+      "daily"
+    ],
+    "vocab_count": 25,
+    "grammar_count": 4,
+    "writing_char_count": 10
+  },
+  {
+    "id": 201,
+    "level": 2,
+    "slug": "hsk2-mong-muon-va-du-dinh",
+    "order": 1,
+    "unit": "HSK 2 · Đời sống mở rộng",
+    "title": "Khả năng, Lời khuyên & Dự định",
+    "title_zh": "愿望与建议",
+    "description": "Nắm vững 可以/可能/应该/愿意, lặp lại động từ (AA/ABAB), đại từ nghi vấn mở rộng và lặp tính từ AABB.",
+    "topics": [
+      "daily",
+      "emotion"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 8,
+    "writing_char_count": 10
+  },
+  {
+    "id": 202,
+    "level": 2,
+    "slug": "hsk2-so-lon-luong-tu-va-thoi-luong",
+    "order": 2,
+    "unit": "HSK 2 · Đời sống mở rộng",
+    "title": "Số lớn (千/万/亿), Lượng từ & Thời lượng",
+    "title_zh": "数量与时间长度",
+    "description": "Đọc số hàng nghìn/vạn, phân biệt 次/遍/下, thời lượng từ và phó từ mức độ/phạm vi/tần suất (更, 有点儿, 刚, 又).",
+    "topics": [
+      "number",
+      "time"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 8,
+    "writing_char_count": 10
+  },
+  {
+    "id": 203,
+    "level": 2,
+    "slug": "hsk2-chi-duong-va-giao-thong",
+    "order": 3,
+    "unit": "HSK 2 · Đời sống mở rộng",
+    "title": "Chỉ đường, Khoảng cách & Phương hướng",
+    "title_zh": "问路与距离",
+    "description": "Thành thạo nhóm giới từ chỉ hướng và khoảng cách (往, 向, 从, 离) cùng phó từ 就/才/必须.",
+    "topics": [
+      "travel",
+      "place"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 8,
+    "writing_char_count": 10
+  },
+  {
+    "id": 204,
+    "level": 2,
+    "slug": "hsk2-giao-tiep-va-quan-he",
+    "order": 4,
+    "unit": "HSK 2 · Học tập & Công việc",
+    "title": "Giao tiếp, Thái độ & Trải nghiệm",
+    "title_zh": "交际与经历",
+    "description": "Dùng giới từ 对/给/离/为, liên từ 或者/不过 và 3 trợ từ trụ cột HSK 2: 得, 过, 着.",
+    "topics": [
+      "family",
+      "work"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 8,
+    "writing_char_count": 10
+  },
+  {
+    "id": 205,
+    "level": 2,
+    "slug": "hsk2-hoc-tap-va-doan-ngu",
+    "order": 5,
+    "unit": "HSK 2 · Học tập & Công việc",
+    "title": "Học tập, Cuộc gọi & Cấu trúc Đoản ngữ",
+    "title_zh": "学习与短语结构",
+    "description": "Nắm chắc trợ từ ngữ khí 啊/吧/呢, 的话/等 và cấu tạo 4 kiểu đoản ngữ tiếng Trung.",
+    "topics": [
+      "school",
+      "tech"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 8,
+    "writing_char_count": 10
+  },
+  {
+    "id": 206,
+    "level": 2,
+    "slug": "hsk2-am-thuc-mua-sam-va-thay-doi",
+    "order": 6,
+    "unit": "HSK 2 · Sinh hoạt & Sở thích",
+    "title": "Ẩm thực, Mua sắm & Sự thay đổi",
+    "title_zh": "美食与变化",
+    "description": "Các mẫu diễn đạt tự nhiên: 不一会儿, 什么的, 越来越, 还是...吧, 又...又..., 以前/以后.",
+    "topics": [
+      "food",
+      "shopping"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 8,
+    "writing_char_count": 10
+  },
+  {
+    "id": 207,
+    "level": 2,
+    "slug": "hsk2-suc-khoe-the-thao-va-bo-ngu",
+    "order": 7,
+    "unit": "HSK 2 · Sinh hoạt & Sở thích",
+    "title": "Sức khỏe, Thể thao & 4 loại Bổ ngữ căn bản",
+    "title_zh": "健康与补语入门",
+    "description": "Làm chủ 4 bổ ngữ nền tảng: kết quả (完/懂/错), xu hướng đơn (来/去), trạng thái (V得Adj) và số lượng.",
+    "topics": [
+      "health",
+      "sports"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 7,
+    "writing_char_count": 10
+  },
+  {
+    "id": 208,
+    "level": 2,
+    "slug": "hsk2-thoi-tiet-van-hoa-va-cau-dac-biet",
+    "order": 8,
+    "unit": "HSK 2 · Diễn đạt nâng cao HSK 2",
+    "title": "Thời tiết, Văn hóa & Các mẫu câu đặc biệt",
+    "title_zh": "天气与特殊句型",
+    "description": "Câu tồn hiện (V着), câu liên động, so sánh 跟...一样 / 比...得多, nhấn mạnh 是...的 và câu hai tân ngữ.",
+    "topics": [
+      "weather",
+      "culture",
+      "nature"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 8,
+    "writing_char_count": 10
+  },
+  {
+    "id": 209,
+    "level": 2,
+    "slug": "hsk2-cau-phuc-va-lien-ket-y",
+    "order": 9,
+    "unit": "HSK 2 · Diễn đạt nâng cao HSK 2",
+    "title": "Câu phức & Liên kết ý mạch lạc",
+    "title_zh": "常用复句",
+    "description": "Thành thạo các cặp liên từ kinh điển: 虽然...但是, 如果...就, 只要...就, 因为...所以, 一...就 và thể 着/过.",
+    "topics": [
+      "grammar",
+      "daily"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 9,
+    "writing_char_count": 10
+  },
+  {
+    "id": 210,
+    "level": 2,
+    "slug": "hsk2-tong-on-cau-hoi-va-khau-ngu-hsk2",
+    "order": 10,
+    "unit": "HSK 2 · Diễn đạt nâng cao HSK 2",
+    "title": "Ước lượng 多, Câu hỏi & Khẩu ngữ HSK 2",
+    "title_zh": "二级总复习与口语",
+    "description": "Phân biệt vị trí 多, nhấn mạnh 就, câu hỏi 呢/是不是/吧 và mẫu khẩu ngữ 该...了, 快要/就要...了.",
+    "topics": [
+      "grammar",
+      "school"
+    ],
+    "vocab_count": 20,
+    "grammar_count": 9,
+    "writing_char_count": 10
+  },
+  {
     "id": 1,
+    "level": 3,
     "slug": "gia-dinh-va-nguoi-than",
     "order": 1,
     "unit": "Chủ đề 1 · Đời sống",
@@ -17,6 +392,7 @@
   },
   {
     "id": 2,
+    "level": 3,
     "slug": "ngoai-hinh-va-tinh-cach",
     "order": 2,
     "unit": "Chủ đề 1 · Đời sống",
@@ -33,6 +409,7 @@
   },
   {
     "id": 3,
+    "level": 3,
     "slug": "nha-cua-va-do-dung",
     "order": 3,
     "unit": "Chủ đề 1 · Đời sống",
@@ -49,6 +426,7 @@
   },
   {
     "id": 4,
+    "level": 3,
     "slug": "am-thuc-va-do-uong",
     "order": 4,
     "unit": "Chủ đề 2 · Ẩm thực & Mua sắm",
@@ -64,6 +442,7 @@
   },
   {
     "id": 5,
+    "level": 3,
     "slug": "mua-sam-va-tieu-dung",
     "order": 5,
     "unit": "Chủ đề 2 · Ẩm thực & Mua sắm",
@@ -80,6 +459,7 @@
   },
   {
     "id": 6,
+    "level": 3,
     "slug": "thoi-gian-va-ke-hoach",
     "order": 6,
     "unit": "Chủ đề 3 · Học tập & Công việc",
@@ -95,6 +475,7 @@
   },
   {
     "id": 7,
+    "level": 3,
     "slug": "truong-hoc-va-hoc-tap",
     "order": 7,
     "unit": "Chủ đề 3 · Học tập & Công việc",
@@ -110,6 +491,7 @@
   },
   {
     "id": 8,
+    "level": 3,
     "slug": "cong-viec-va-nghe-nghiep",
     "order": 8,
     "unit": "Chủ đề 3 · Học tập & Công việc",
@@ -126,6 +508,7 @@
   },
   {
     "id": 9,
+    "level": 3,
     "slug": "giao-thong-va-di-lai",
     "order": 9,
     "unit": "Chủ đề 4 · Du lịch & Giao thông",
@@ -142,6 +525,7 @@
   },
   {
     "id": 10,
+    "level": 3,
     "slug": "du-lich-va-khach-san",
     "order": 10,
     "unit": "Chủ đề 4 · Du lịch & Giao thông",
@@ -158,6 +542,7 @@
   },
   {
     "id": 11,
+    "level": 3,
     "slug": "thoi-tiet-va-bon-mua",
     "order": 11,
     "unit": "Chủ đề 5 · Tự nhiên & Sức khỏe",
@@ -174,6 +559,7 @@
   },
   {
     "id": 12,
+    "level": 3,
     "slug": "thien-nhien-va-moi-truong",
     "order": 12,
     "unit": "Chủ đề 5 · Tự nhiên & Sức khỏe",
@@ -190,6 +576,7 @@
   },
   {
     "id": 13,
+    "level": 3,
     "slug": "suc-khoe-va-y-te",
     "order": 13,
     "unit": "Chủ đề 5 · Tự nhiên & Sức khỏe",
@@ -205,6 +592,7 @@
   },
   {
     "id": 14,
+    "level": 3,
     "slug": "the-thao-va-ren-luyen",
     "order": 14,
     "unit": "Chủ đề 6 · Thể thao, Văn hóa & Công nghệ",
@@ -220,6 +608,7 @@
   },
   {
     "id": 15,
+    "level": 3,
     "slug": "van-hoa-va-nghe-thuat",
     "order": 15,
     "unit": "Chủ đề 6 · Thể thao, Văn hóa & Công nghệ",
@@ -235,6 +624,7 @@
   },
   {
     "id": 16,
+    "level": 3,
     "slug": "cong-nghe-va-truyen-thong",
     "order": 16,
     "unit": "Chủ đề 6 · Thể thao, Văn hóa & Công nghệ",
@@ -251,6 +641,7 @@
   },
   {
     "id": 17,
+    "level": 3,
     "slug": "xa-hoi-va-giao-tiep",
     "order": 17,
     "unit": "Chủ đề 7 · Tư duy & Diễn đạt nâng cao",
@@ -267,6 +658,7 @@
   },
   {
     "id": 18,
+    "level": 3,
     "slug": "dien-dat-logic-va-lap-luan",
     "order": 18,
     "unit": "Chủ đề 7 · Tư duy & Diễn đạt nâng cao",
@@ -283,6 +675,7 @@
   },
   {
     "id": 19,
+    "level": 3,
     "slug": "dieu-kien-nguyen-nhan-muc-dich",
     "order": 19,
     "unit": "Chủ đề 7 · Tư duy & Diễn đạt nâng cao",
@@ -299,6 +692,7 @@
   },
   {
     "id": 20,
+    "level": 3,
     "slug": "nhan-manh-va-khau-ngu-tu-nhien",
     "order": 20,
     "unit": "Chủ đề 7 · Tư duy & Diễn đạt nâng cao",
@@ -312,5 +706,422 @@
     "vocab_count": 25,
     "grammar_count": 8,
     "writing_char_count": 8
+  },
+  {
+    "id": 401,
+    "level": 4,
+    "slug": "hsk4-giao-tiep-va-ung-xu",
+    "order": 1,
+    "unit": "HSK 4 · Đời sống & Con người",
+    "title": "Giao tiếp xã giao, Ứng xử & Quan hệ",
+    "title_zh": "人际交往",
+    "description": "Từ vựng ứng xử xã hội trung cấp; động từ năng nguyện 得 (děi), đại từ 人家 và danh lượng từ HSK 4.",
+    "topics": [
+      "family",
+      "daily"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 402,
+    "level": 4,
+    "slug": "hsk4-tam-ly-va-tinh-cach",
+    "order": 2,
+    "unit": "HSK 4 · Đời sống & Con người",
+    "title": "Tâm lý, Cảm xúc & Phẩm chất con người",
+    "title_zh": "心理与性格",
+    "description": "Miêu tả cảm xúc sâu sắc và tính cách; làm chủ lượng từ mượn (借用量词), phó từ mức độ 格外/极其 và 共.",
+    "topics": [
+      "emotion",
+      "family"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 403,
+    "level": 4,
+    "slug": "hsk4-thoi-gian-va-hieu-suat",
+    "order": 3,
+    "unit": "HSK 4 · Đời sống & Con người",
+    "title": "Quản lý thời gian, Kế hoạch & Hiệu suất",
+    "title_zh": "时间与效率",
+    "description": "Sắp xếp công việc đúng hạn, kịp thời; luyện phó từ 按时/即将/急忙, 一再/再三 và chuyển ý 却.",
+    "topics": [
+      "time",
+      "daily"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 404,
+    "level": 4,
+    "slug": "hsk4-gia-dinh-va-loi-song",
+    "order": 4,
+    "unit": "HSK 4 · Đời sống & Con người",
+    "title": "Gia đình hiện đại & Lối sống đô thị",
+    "title_zh": "现代生活",
+    "description": "Từ vựng hôn nhân, sinh hoạt gia đình; phó từ tình thái 未必, 几乎/似乎 và ngữ khí 的确/反而/竟然.",
+    "topics": [
+      "family",
+      "daily"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 405,
+    "level": 4,
+    "slug": "hsk4-giao-duc-va-dai-hoc",
+    "order": 5,
+    "unit": "HSK 4 · Học thuật & Nghề nghiệp",
+    "title": "Giáo dục, Đại học & Nghiên cứu",
+    "title_zh": "教育与校园",
+    "description": "Đăng ký thi, chuyên ngành, phương pháp học; phân biệt chuẩn xác 3 giới từ hay thi: 自, 对于, 关于.",
+    "topics": [
+      "school"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 406,
+    "level": 4,
+    "slug": "hsk4-phuong-phap-hoc-va-ky-nang",
+    "order": 6,
+    "unit": "HSK 4 · Học thuật & Nghề nghiệp",
+    "title": "Kỹ năng học tập, Đọc sách & Tư duy",
+    "title_zh": "学习方法",
+    "description": "Nâng cao vốn từ học thuật HSK 4; thành thạo giới từ 替, 根据 và 作为 trong bài đọc – viết.",
+    "topics": [
+      "school"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 407,
+    "level": 4,
+    "slug": "hsk4-cong-so-va-su-nghiep",
+    "order": 7,
+    "unit": "HSK 4 · Học thuật & Nghề nghiệp",
+    "title": "Công sở, Tuyển dụng & Sự nghiệp",
+    "title_zh": "职场与面试",
+    "description": "Phỏng vấn, kinh nghiệm, trách nhiệm công việc; dùng liên từ văn viết 并/以及, 此外/而/而是 và 似的.",
+    "topics": [
+      "work"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 408,
+    "level": 4,
+    "slug": "hsk4-kinh-doanh-va-tai-chinh",
+    "order": 8,
+    "unit": "HSK 4 · Học thuật & Nghề nghiệp",
+    "title": "Kinh doanh, Tài chính & Hợp tác",
+    "title_zh": "商业与经济",
+    "description": "Từ vựng doanh nghiệp, chi phí, lợi ích; luyện thán từ 啊 và cấu trúc 4 chữ 大A大B, 一A一B.",
+    "topics": [
+      "business",
+      "work"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 409,
+    "level": 4,
+    "slug": "hsk4-mua-sam-va-tieu-dung-thong-minh",
+    "order": 9,
+    "unit": "HSK 4 · Kinh tế & Tiêu dùng",
+    "title": "Tiêu dùng, Chất lượng & Dịch vụ",
+    "title_zh": "消费与服务",
+    "description": "Đánh giá chất lượng, đổi trả, khuyến mãi; sử dụng nhuần nhuyễn 看来, 来得及/来不及 và 说不定.",
+    "topics": [
+      "shopping",
+      "daily"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 410,
+    "level": 4,
+    "slug": "hsk4-am-thuc-va-van-hoa-an-uong",
+    "order": 10,
+    "unit": "HSK 4 · Kinh tế & Tiêu dùng",
+    "title": "Ẩm thực, Dinh dưỡng & Văn hóa ăn uống",
+    "title_zh": "饮食文化",
+    "description": "Hương vị, nguyên liệu, thói quen ăn uống lành mạnh; cấu trúc 一般来说, 一...比一... và (自)...以来.",
+    "topics": [
+      "food"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 411,
+    "level": 4,
+    "slug": "hsk4-giao-thong-va-an-ninh-du-lich",
+    "order": 11,
+    "unit": "HSK 4 · Du lịch & Khám phá",
+    "title": "Sân bay, Kiểm tra an ninh & Giao thông",
+    "title_zh": "出行与安检",
+    "description": "Từ vựng hàng không, giao thông đô thị; các khung cấu trúc cố định 由...组成, 在...方面, 在...上/下/中.",
+    "topics": [
+      "travel",
+      "place"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 412,
+    "level": 4,
+    "slug": "hsk4-du-lich-va-danh-lam",
+    "order": 12,
+    "unit": "HSK 4 · Du lịch & Khám phá",
+    "title": "Du lịch, Phong cảnh & Trải nghiệm địa phương",
+    "title_zh": "旅游与风景",
+    "description": "Lên lịch trình, miêu tả danh lam; cụm chủ-vị làm chủ ngữ, câu bị động không 被 và trật tự nhiều định ngữ.",
+    "topics": [
+      "travel",
+      "place"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 413,
+    "level": 4,
+    "slug": "hsk4-suc-khoe-va-phong-benh",
+    "order": 13,
+    "unit": "HSK 4 · Sức khỏe & Tự nhiên",
+    "title": "Sức khỏe, Chăm sóc y tế & Phòng bệnh",
+    "title_zh": "健康与养生",
+    "description": "Khám sức khỏe, triệu chứng, dưỡng sinh; nghĩa mở rộng của bổ ngữ xu hướng (起来/下去/出来) và câu 把/被 nâng cao.",
+    "topics": [
+      "health"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 414,
+    "level": 4,
+    "slug": "hsk4-the-thao-va-tinh-than-thi-dau",
+    "order": 14,
+    "unit": "HSK 4 · Sức khỏe & Tự nhiên",
+    "title": "Thể thao, Tập luyện & Tinh thần đồng đội",
+    "title_zh": "体育与竞技",
+    "description": "Thi đấu, rèn luyện, vượt qua thử thách; nắm chắc câu tồn hiện 2, câu kiêm ngữ 2 và nhấn mạnh 是...的 2.",
+    "topics": [
+      "sports"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 415,
+    "level": 4,
+    "slug": "hsk4-thien-nhien-va-bao-ve-moi-truong",
+    "order": 15,
+    "unit": "HSK 4 · Sức khỏe & Tự nhiên",
+    "title": "Thiên nhiên, Khí hậu & Bảo vệ môi trường",
+    "title_zh": "自然与环保",
+    "description": "Chủ đề trọng tâm HSK 4 (3.0): tiết kiệm năng lượng, môi trường xanh; câu phức 不是...而是, 既...又, 首先...其次.",
+    "topics": [
+      "nature",
+      "weather"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 416,
+    "level": 4,
+    "slug": "hsk4-khoa-hoc-va-cong-nghe-so",
+    "order": 16,
+    "unit": "HSK 4 · Khoa học, Truyền thông & Văn hóa",
+    "title": "Khoa học, Internet & Công nghệ số",
+    "title_zh": "科技与网络",
+    "description": "Ứng dụng công nghệ, trí tuệ, bảo mật thông tin; liên kết mạch ý với 于是, 甚至 và 或者...或者.",
+    "topics": [
+      "tech",
+      "science"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 417,
+    "level": 4,
+    "slug": "hsk4-truyen-thong-va-tin-tuc",
+    "order": 17,
+    "unit": "HSK 4 · Khoa học, Truyền thông & Văn hóa",
+    "title": "Truyền thông, Tin tức & Quảng cáo",
+    "title_zh": "媒体与资讯",
+    "description": "Đọc tin tức, phỏng vấn, truyền thông đại chúng; làm chủ chuyển ngoặt văn viết 然而, 否则 và giả thiết 假如.",
+    "topics": [
+      "media",
+      "society"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 418,
+    "level": 4,
+    "slug": "hsk4-van-hoa-va-nghe-thuat",
+    "order": 18,
+    "unit": "HSK 4 · Khoa học, Truyền thông & Văn hóa",
+    "title": "Văn hóa truyền thống, Nghệ thuật & Văn học",
+    "title_zh": "文化与艺术",
+    "description": "Âm nhạc, hội họa, lễ hội và giao lưu văn hóa; thành thạo 万一...就, 不管...都 và 无论...都.",
+    "topics": [
+      "culture"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 419,
+    "level": 4,
+    "slug": "hsk4-xa-hoi-va-cong-dong",
+    "order": 19,
+    "unit": "HSK 4 · Xã hội & Tư duy phản biện",
+    "title": "Xã hội đương đại, Luật lệ & Cộng đồng",
+    "title_zh": "当代社会",
+    "description": "Trách nhiệm công dân, tình nguyện, trật tự xã hội; câu phức suy luận 既然...就, 可见 và nhượng bộ 哪怕...也.",
+    "topics": [
+      "society"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 420,
+    "level": 4,
+    "slug": "hsk4-giai-quyet-van-de",
+    "order": 20,
+    "unit": "HSK 4 · Xã hội & Tư duy phản biện",
+    "title": "Phân tích vấn đề & Đề xuất giải pháp",
+    "title_zh": "分析与解决",
+    "description": "Trình bày nguyên nhân, khó khăn và hướng xử lý; câu phức mục đích 好, câu ý hợp không liên từ và 不...也.",
+    "topics": [
+      "grammar",
+      "work"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 421,
+    "level": 4,
+    "slug": "hsk4-so-lieu-va-thong-ke",
+    "order": 21,
+    "unit": "HSK 4 · Xã hội & Tư duy phản biện",
+    "title": "Số liệu, Thống kê & Xu hướng phát triển",
+    "title_zh": "数据与趋势",
+    "description": "Đọc hiểu biểu đồ và tỷ lệ; ước lượng Số + 来 + Lượng, số thập phân, phân số (分之), phần trăm và bội số.",
+    "topics": [
+      "number",
+      "grammar"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 422,
+    "level": 4,
+    "slug": "hsk4-nhan-manh-va-lap-luan",
+    "order": 22,
+    "unit": "HSK 4 · Diễn đạt tinh tế & Khẩu ngữ HSK 4",
+    "title": "Nhấn mạnh, Phủ định kép & Liên kết sắc bén",
+    "title_zh": "强调与论证",
+    "description": "Tạo sức thuyết phục trong viết và nói: phủ định kép (不得不/非...不可), 一...也/都不 và 连...也/都.",
+    "topics": [
+      "grammar",
+      "school"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 423,
+    "level": 4,
+    "slug": "hsk4-khau-ngu-doi-thuong-1",
+    "order": 23,
+    "unit": "HSK 4 · Diễn đạt tinh tế & Khẩu ngữ HSK 4",
+    "title": "Khẩu ngữ tự nhiên (Phần 1) & Động từ trọng điểm",
+    "title_zh": "地道口语（一）",
+    "description": "Hệ thống động từ cốt lõi HSK 4 kèm các mẫu nói tự nhiên: 不X白不X, 一X是一X, (没)有什么(好)X的.",
+    "topics": [
+      "grammar",
+      "daily"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 424,
+    "level": 4,
+    "slug": "hsk4-khau-ngu-doi-thuong-2",
+    "order": 24,
+    "unit": "HSK 4 · Diễn đạt tinh tế & Khẩu ngữ HSK 4",
+    "title": "Khẩu ngữ tự nhiên (Phần 2) & Tính từ miêu tả",
+    "title_zh": "地道口语（二）",
+    "description": "Mở rộng tính từ và phó từ HSK 4; làm chủ X是X，Y是Y; X也得X，不X也得X và X就是了.",
+    "topics": [
+      "grammar",
+      "emotion"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 3,
+    "writing_char_count": 6
+  },
+  {
+    "id": 425,
+    "level": 4,
+    "slug": "hsk4-tong-on-hsk4",
+    "order": 25,
+    "unit": "HSK 4 · Diễn đạt tinh tế & Khẩu ngữ HSK 4",
+    "title": "Tổng ôn từ vựng học thuật & Khẩu ngữ HSK 4",
+    "title_zh": "四级总复习",
+    "description": "Hoàn thiện kho 1.000 từ HSK 4 cùng các mẫu khẩu ngữ giàu sắc thái: 还X呢, 你X你的吧, 让你X你就X, 说什么也得X.",
+    "topics": [
+      "grammar",
+      "school"
+    ],
+    "vocab_count": 40,
+    "grammar_count": 4,
+    "writing_char_count": 6
   }
 ]

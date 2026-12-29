@@ -13,45 +13,57 @@ import {
 import { apiRequest } from '../api/client';
 import type { OverviewData } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { HSK_LEVEL_META, useLevel, type HskLevel } from '../context/LevelContext';
 
 export function OverviewPage() {
   const { user, signInWithGoogle } = useAuth();
+  const { activeLevel, setActiveLevel, meta } = useLevel();
   const [data, setData] = useState<OverviewData | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    apiRequest<OverviewData>('/overview')
+    apiRequest<OverviewData>(`/overview?level=${activeLevel}`)
       .then(setData)
       .finally(() => setLoading(false));
-  }, [user]);
+  }, [user, activeLevel]);
 
   if (loading || !data) {
     return (
       <div className="surface surface-pad" style={{ textAlign: 'center', padding: '56px 24px' }}>
-        <p className="text-muted">Đang tải tổng quan chương trình HSK 3 (3.0)...</p>
+        <p className="text-muted">Đang tải tổng quan chương trình HSK {activeLevel} (chuẩn 3.0)...</p>
       </div>
     );
   }
 
-  const { totals, progress, heatmap, recommendedLesson, recentAttempts } = data;
+  const { totals, progress, heatmap, recommendedLesson, recentAttempts, byLevel } = data;
   const goalPct = Math.min(100, Math.round((progress.todayActions / Math.max(1, progress.dailyGoal)) * 100));
-  const vocabPct = Math.round((progress.vocabMasteredL3 / Math.max(1, totals.vocabLevel3)) * 100);
-  const grammarPct = Math.round((progress.grammarMasteredL3 / Math.max(1, totals.grammarLevel3)) * 100);
-  const charPct = Math.round((progress.charsMasteredL3 / Math.max(1, totals.writingCharsLevel3)) * 100);
+  const vocabPct = Math.round((progress.vocabMastered / Math.max(1, totals.vocabLevel)) * 100);
+  const grammarPct = Math.round((progress.grammarMastered / Math.max(1, totals.grammarLevel)) * 100);
+  const charPct = Math.round((progress.charsMastered / Math.max(1, totals.charsTargetLevel)) * 100);
 
   return (
     <div>
       <section className="hero-banner">
         <div>
-          <div className="hero-eyebrow">Chương trình HSK 3 · Chuẩn HSK 3.0 (2025–2026)</div>
+          <div className="hero-eyebrow">
+            Giáo trình {meta.label} · {meta.name} · Chuẩn HSK 3.0 (2025–2026)
+          </div>
           <h1>
-            {user ? `Chào ${user.displayName}, tiếp tục chinh phục HSK 3.0` : 'Chinh phục trọn bộ HSK 3 chuẩn 3.0 một cách hệ thống'}
+            {user
+              ? `Chào ${user.displayName}, tiếp tục lộ trình ${meta.label}`
+              : `Chinh phục trọn bộ HSK 1–4 chuẩn 3.0 một cách hệ thống`}
           </h1>
           <p className="page-subtitle">
-            Tổng hợp đầy đủ <strong>{totals.vocabTotal.toLocaleString()} từ vựng</strong> (500 từ trọng tâm cấp 3),{' '}
-            <strong>{totals.grammarLevel3} điểm ngữ pháp cấp 3</strong> từ giáo trình chuẩn,{' '}
-            <strong>{totals.writingCharsLevel3} chữ Hán luyện viết nét</strong> và hệ thống ôn tập SRS SM-2.
+            Cấp <strong>{meta.label}</strong> gồm <strong>{totals.lessonsLevel} bài học</strong>,{' '}
+            <strong>{totals.vocabLevel.toLocaleString()} từ vựng</strong>,{' '}
+            <strong>{totals.grammarLevel} điểm ngữ pháp</strong> và{' '}
+            {activeLevel === 1 ? (
+              <strong>{totals.charsReadLevel} chữ Hán nhận đọc</strong>
+            ) : (
+              <strong>{totals.writingCharsLevel} chữ Hán luyện viết nét</strong>
+            )}
+            . Toàn hệ thống tích hợp trọn bộ <strong>{totals.vocabTotal.toLocaleString()} từ HSK 1–4</strong>.
           </p>
 
           <div className="hero-actions">
@@ -62,7 +74,9 @@ export function OverviewPage() {
                 className="btn btn-primary"
               >
                 <BookOpen size={17} />
-                <span>Học Bài {recommendedLesson.order}: {recommendedLesson.title}</span>
+                <span>
+                  Học {meta.label} · Bài {recommendedLesson.order}: {recommendedLesson.title}
+                </span>
                 <ArrowRight size={16} />
               </Link>
             )}
@@ -124,47 +138,109 @@ export function OverviewPage() {
         </div>
       </section>
 
-      {/* 4 Core Syllabus Mastery Metrics */}
-      <section className="stats-strip" aria-label="Tiến độ các kỹ năng HSK 3.0">
+      {/* Interactive 4-Level Curriculum Selector Strip */}
+      <section aria-label="Chọn giáo trình HSK 1 đến HSK 4">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 12 }}>
+          <h2>Chọn cấp độ giáo trình HSK 3.0</h2>
+          <span className="text-subtle" style={{ fontSize: '0.82rem' }}>
+            Tổng {totals.lessonsTotal} bài · {totals.vocabTotal.toLocaleString()} từ · {totals.grammarTotal} ngữ pháp · {totals.charsTotal.toLocaleString()} chữ Hán
+          </span>
+        </div>
+
+        <div className="level-cards-grid">
+          {byLevel.map((lvItem) => {
+            const lv = lvItem.level as HskLevel;
+            const lvMeta = HSK_LEVEL_META[lv];
+            const isSelected = activeLevel === lv;
+            return (
+              <button
+                key={lv}
+                id={`overview-level-card-${lv}`}
+                type="button"
+                className={`level-card ${isSelected ? 'active' : ''}`}
+                onClick={() => setActiveLevel(lv)}
+              >
+                <div className="level-card-top">
+                  <div>
+                    <div className="level-card-title">{lvMeta.label}</div>
+                    <div className="level-card-sub">{lvMeta.name}</div>
+                  </div>
+                  <span className={`badge ${isSelected ? 'badge-primary' : 'badge-neutral'}`}>
+                    {lvItem.lessonsTotal} bài
+                  </span>
+                </div>
+
+                <div className="level-card-metrics">
+                  <span><strong>{lvItem.vocabTotal.toLocaleString()}</strong> từ</span>
+                  <span>·</span>
+                  <span><strong>{lvItem.grammarTotal}</strong> ngữ pháp</span>
+                  <span>·</span>
+                  <span>
+                    <strong>{lv === 1 ? lvItem.charsReadTotal : lvItem.writingCharsTotal}</strong>{' '}
+                    {lv === 1 ? 'chữ đọc' : 'chữ viết'}
+                  </span>
+                </div>
+
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', marginBottom: 4 }}>
+                    <span className="text-subtle">Hoàn thành</span>
+                    <span className="mono" style={{ fontWeight: 600, color: isSelected ? 'var(--accent-primary)' : 'var(--ink-secondary)' }}>
+                      {lvItem.completionPercent}%
+                    </span>
+                  </div>
+                  <div className="progress-track">
+                    <div className={`progress-fill ${isSelected ? 'primary' : ''}`} style={{ width: `${lvItem.completionPercent}%` }} />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 4 Core Syllabus Mastery Metrics for Selected Level */}
+      <section className="stats-strip" aria-label={`Tiến độ các kỹ năng ${meta.label}`}>
         <Link to="/vocabulary" className="stat-card">
-          <span className="stat-label">Từ vựng HSK 3 trọng tâm</span>
+          <span className="stat-label">Từ vựng {meta.label} trọng tâm</span>
           <div className="stat-value">
-            <span>{progress.vocabMasteredL3}</span>
-            <span className="stat-total">/ {totals.vocabLevel3} từ</span>
+            <span>{progress.vocabMastered}</span>
+            <span className="stat-total">/ {totals.vocabLevel.toLocaleString()} từ</span>
           </div>
           <div className="progress-track">
             <div className="progress-fill" style={{ width: `${vocabPct}%` }} />
           </div>
           <span className="text-subtle" style={{ fontSize: '0.78rem' }}>
-            Gồm {totals.vocabNewIn30} từ mới theo chuẩn 3.0 · +500 từ HSK 1–2
+            Gồm {totals.vocabLevelNewIn30} từ mới theo chuẩn 3.0 · Tổng kho {totals.vocabTotal.toLocaleString()} từ
           </span>
         </Link>
 
         <Link to="/grammar" className="stat-card">
-          <span className="stat-label">Ngữ pháp HSK 3 (PDF chuẩn)</span>
+          <span className="stat-label">Ngữ pháp {meta.label} (Chuẩn 3.0)</span>
           <div className="stat-value">
-            <span>{progress.grammarMasteredL3}</span>
-            <span className="stat-total">/ {totals.grammarLevel3} điểm</span>
+            <span>{progress.grammarMastered}</span>
+            <span className="stat-total">/ {totals.grammarLevel} điểm</span>
           </div>
           <div className="progress-track">
             <div className="progress-fill primary" style={{ width: `${grammarPct}%` }} />
           </div>
           <span className="text-subtle" style={{ fontSize: '0.78rem' }}>
-            Kèm {totals.grammarTotal - totals.grammarLevel3} điểm nền tảng HSK 1–2
+            100% có công thức, giải thích tiếng Việt & bài tập nhanh
           </span>
         </Link>
 
         <Link to="/characters" className="stat-card">
-          <span className="stat-label">Chữ Hán bắt buộc viết tay</span>
+          <span className="stat-label">
+            {activeLevel === 1 ? 'Chữ Hán nhận đọc HSK 1' : `Chữ Hán bắt buộc viết ${meta.label}`}
+          </span>
           <div className="stat-value">
-            <span>{progress.charsMasteredL3}</span>
-            <span className="stat-total">/ {totals.writingCharsLevel3} chữ</span>
+            <span>{progress.charsMastered}</span>
+            <span className="stat-total">/ {totals.charsTargetLevel} chữ</span>
           </div>
           <div className="progress-track">
             <div className="progress-fill" style={{ width: `${charPct}%` }} />
           </div>
           <span className="text-subtle" style={{ fontSize: '0.78rem' }}>
-            Tổng {totals.charsTotal} chữ nhận đọc HSK 1–3 có thứ tự nét
+            Tổng {totals.charsTotal.toLocaleString()} chữ HSK 1–4 có hướng dẫn nét viết
           </span>
         </Link>
 
@@ -177,7 +253,7 @@ export function OverviewPage() {
             <span className="stat-total">thẻ</span>
           </div>
           <span className="text-subtle" style={{ fontSize: '0.8rem', marginTop: 4 }}>
-            {progress.vocabLearningL3} từ đang ôn · {progress.bookmarksCount} mục đã lưu
+            {progress.vocabLearning} từ {meta.label} đang ôn · {progress.bookmarksCount} mục đã lưu
           </span>
         </Link>
       </section>
@@ -186,23 +262,23 @@ export function OverviewPage() {
       <section className="overview-grid">
         <div className="surface surface-pad">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <h2>Các khu vực học tập chính</h2>
+            <h2>Khu vực học tập {meta.label}</h2>
             <Link to="/lessons" className="btn btn-ghost btn-sm">
-              Xem cả 20 bài <ArrowRight size={14} />
+              Xem {totals.lessonsLevel} bài {meta.label} <ArrowRight size={14} />
             </Link>
           </div>
           <p className="text-muted" style={{ fontSize: '0.88rem' }}>
-            Mỗi bài học kết hợp 25 từ vựng theo chủ đề, 3–8 điểm ngữ pháp cốt lõi và 7–8 chữ Hán luyện viết tay.
+            {meta.summary}
           </p>
 
           <div className="quick-links-grid">
             <Link to="/lessons" className="quick-link">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
                 <BookOpen size={17} style={{ color: 'var(--accent-primary)' }} />
-                <span>Lộ trình 20 Bài học</span>
+                <span>Lộ trình {totals.lessonsLevel} Bài {meta.label}</span>
               </div>
               <span className="text-muted" style={{ fontSize: '0.82rem' }}>
-                Học tuần tự từ đời sống, ẩm thực đến môi trường & lập luận
+                Từ vựng theo chủ đề, ngữ pháp cốt lõi và chữ Hán tích hợp trong từng bài
               </span>
             </Link>
 
@@ -212,27 +288,27 @@ export function OverviewPage() {
                 <span>Phòng tập viết chữ Hán</span>
               </div>
               <span className="text-muted" style={{ fontSize: '0.82rem' }}>
-                Mô phỏng nét chuẩn & tự viết kiểm tra 150 chữ HSK 3
+                Mô phỏng nét chuẩn & tự viết kiểm tra 400 chữ viết HSK 2–4 và 1.096 chữ đọc
               </span>
             </Link>
 
             <Link to="/practice" className="quick-link">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
                 <ClipboardCheck size={17} style={{ color: 'var(--accent-indigo)' }} />
-                <span>Thi thử HSK 3.0 (30 câu)</span>
+                <span>Thi thử {meta.label} (30 câu)</span>
               </div>
               <span className="text-muted" style={{ fontSize: '0.82rem' }}>
-                4 phần: Nghe hiểu, Điền từ, Ngữ pháp & Sắp xếp câu
+                4 phần: Nghe hiểu, Điền từ, Ngữ pháp & Sắp xếp câu ({meta.mockMinutes} phút)
               </span>
             </Link>
 
             <Link to="/grammar" className="quick-link">
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontWeight: 600 }}>
                 <CheckCircle2 size={17} style={{ color: 'var(--accent-ochre)' }} />
-                <span>81 điểm Ngữ pháp HSK 3</span>
+                <span>{totals.grammarLevel} điểm Ngữ pháp {meta.label}</span>
               </div>
               <span className="text-muted" style={{ fontSize: '0.82rem' }}>
-                Công thức nổi bật, giải thích tiếng Việt & bài tập từng điểm
+                Công thức nổi bật, giải thích tiếng Việt & bài tập vận dụng từng chủ điểm
               </span>
             </Link>
           </div>
@@ -273,7 +349,7 @@ export function OverviewPage() {
             </div>
             {recentAttempts.length === 0 ? (
               <p className="text-muted" style={{ fontSize: '0.86rem' }}>
-                Chưa có bài kiểm tra nào. Hãy thử làm một bài luyện nhanh hoặc đề thi thử HSK 3.0!
+                Chưa có bài kiểm tra nào. Hãy thử làm một bài luyện nhanh hoặc đề thi thử {meta.label}!
               </p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -290,9 +366,10 @@ export function OverviewPage() {
                       fontSize: '0.86rem',
                     }}
                   >
-                    <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                      <span className="badge badge-neutral">HSK {a.level}</span>
                       <span style={{ fontWeight: 600 }}>{formatModeName(a.mode)}</span>
-                      <span className="text-subtle" style={{ marginLeft: 8, fontSize: '0.78rem' }}>
+                      <span className="text-subtle" style={{ fontSize: '0.78rem' }}>
                         {a.correct_count}/{a.total_questions} câu
                       </span>
                     </div>

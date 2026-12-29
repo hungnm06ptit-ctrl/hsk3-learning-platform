@@ -79,7 +79,7 @@ export function createGrammarRouter(store, { optionalAuth, requireAuth }) {
           }
           return true;
         })
-        .sort((a, b) => b.level - a.level || a.order - b.order)
+        .sort((a, b) => a.level - b.level || a.order - b.order)
         .map((g) => formatGrammar(g, progMap, bookmarkSet));
 
       if (status && ['new', 'studying', 'mastered'].includes(String(status))) {

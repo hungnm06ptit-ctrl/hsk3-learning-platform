@@ -7,6 +7,7 @@ export function createLessonsRouter(store, { optionalAuth }) {
     try {
       const catalog = await store.getCatalog();
       const uid = req.user?.uid || null;
+      const levelParam = String(req.query.level || 'all');
 
       const vocabStats = new Map();
       const grammarStats = new Map();
@@ -32,22 +33,32 @@ export function createLessonsRouter(store, { optionalAuth }) {
           }
         }
         for (const p of cMap.values()) {
-          if (p.lessonId && p.writingLevel === 3 && p.mastered) {
+          if (!p.lessonId || !p.mastered) continue;
+          const lesson = catalog.lessonById.get(p.lessonId);
+          if (!lesson) continue;
+          const meta = catalog.charByGlyph.get(p.char);
+          if (lesson.level === 1 || meta?.writing_level === lesson.level) {
             charStats.set(p.lessonId, (charStats.get(p.lessonId) || 0) + 1);
           }
         }
       }
 
-      const lessons = catalog.lessons.map((l) => {
+      const filteredLessons =
+        levelParam !== 'all' && ['1', '2', '3', '4'].includes(levelParam)
+          ? catalog.lessons.filter((l) => l.level === Number(levelParam))
+          : catalog.lessons;
+
+      const lessons = filteredLessons.map((l) => {
         const vs = vocabStats.get(l.id) || { mastered: 0, learning: 0 };
         const gm = grammarStats.get(l.id) || 0;
         const cm = charStats.get(l.id) || 0;
         const totalItems = l.vocab_count + l.grammar_count + l.writing_char_count;
         const doneItems = vs.mastered + gm + cm;
-        const completionPercent = totalItems > 0 ? Math.round((doneItems / totalItems) * 100) : 0;
+        const completionPercent = totalItems > 0 ? Math.min(100, Math.round((doneItems / totalItems) * 100)) : 0;
 
         return {
           id: l.id,
+          level: l.level || 3,
           slug: l.slug,
           order: l.order,
           unit: l.unit,
@@ -84,6 +95,7 @@ export function createLessonsRouter(store, { optionalAuth }) {
         return res.status(404).json({ error: 'Không tìm thấy bài học này.' });
       }
 
+      const lessonLevel = lesson.level || 3;
       const uid = req.user?.uid || null;
       let vProg = new Map();
       let gProg = new Map();
@@ -155,7 +167,7 @@ export function createLessonsRouter(store, { optionalAuth }) {
         }));
 
       const characters = catalog.characters
-        .filter((c) => c.lesson_id === lesson.id && c.writing_level === 3)
+        .filter((c) => c.lesson_id === lesson.id && (lessonLevel === 1 ? c.char_level === 1 : c.writing_level === lessonLevel))
         .sort((a, b) => a.stroke_count - b.stroke_count || a.char.localeCompare(b.char))
         .map((c) => {
           const cp = cProg.get(c.char);
@@ -175,12 +187,13 @@ export function createLessonsRouter(store, { optionalAuth }) {
           };
         });
 
-      const prevLesson = catalog.lessons.find((l) => l.order === lesson.order - 1) || null;
-      const nextLesson = catalog.lessons.find((l) => l.order === lesson.order + 1) || null;
+      const prevLesson = catalog.lessons.find((l) => l.level === lessonLevel && l.order === lesson.order - 1) || null;
+      const nextLesson = catalog.lessons.find((l) => l.level === lessonLevel && l.order === lesson.order + 1) || null;
 
       return res.json({
         lesson: {
           id: lesson.id,
+          level: lessonLevel,
           slug: lesson.slug,
           order: lesson.order,
           unit: lesson.unit,
@@ -195,8 +208,8 @@ export function createLessonsRouter(store, { optionalAuth }) {
         vocabulary,
         grammar,
         characters,
-        prevLesson: prevLesson ? { id: prevLesson.id, slug: prevLesson.slug, title: prevLesson.title } : null,
-        nextLesson: nextLesson ? { id: nextLesson.id, slug: nextLesson.slug, title: nextLesson.title } : null,
+        prevLesson: prevLesson ? { id: prevLesson.id, level: prevLesson.level, order: prevLesson.order, slug: prevLesson.slug, title: prevLesson.title } : null,
+        nextLesson: nextLesson ? { id: nextLesson.id, level: nextLesson.level, order: nextLesson.order, slug: nextLesson.slug, title: nextLesson.title } : null,
       });
     } catch (err) {
       return next(err);

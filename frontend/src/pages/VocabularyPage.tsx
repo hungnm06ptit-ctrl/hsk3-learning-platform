@@ -3,6 +3,7 @@ import { Search, LayoutGrid, List, Bookmark, CheckCircle2 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { VocabItem } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { useLevel, type HskLevel } from '../context/LevelContext';
 import { AudioButton } from '../components/AudioButton';
 import { ToneText } from '../components/ToneText';
 import { VocabDrawer } from '../components/VocabDrawer';
@@ -13,9 +14,12 @@ interface VocabResponse {
   pagination: { page: number; limit: number; total: number; totalPages: number };
 }
 
+type VocabLevelFilter = '1' | '2' | '3' | '4' | 'all';
+
 export function VocabularyPage() {
   const { user } = useAuth();
-  const [level, setLevel] = useState<'3' | 'all' | '2' | '1'>('3');
+  const { activeLevel, setActiveLevel } = useLevel();
+  const [level, setLevel] = useState<VocabLevelFilter>(String(activeLevel) as VocabLevelFilter);
   const [search, setSearch] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [topic, setTopic] = useState('');
@@ -30,6 +34,12 @@ export function VocabularyPage() {
   const [activeWord, setActiveWord] = useState<VocabItem | null>(null);
 
   useEffect(() => {
+    setLevel(String(activeLevel) as VocabLevelFilter);
+    setTopic('');
+    setPage(1);
+  }, [activeLevel]);
+
+  useEffect(() => {
     const t = window.setTimeout(() => {
       setDebouncedSearch(search);
       setPage(1);
@@ -38,10 +48,10 @@ export function VocabularyPage() {
   }, [search]);
 
   useEffect(() => {
-    apiRequest<{ topics: Array<{ tag: string; count: number }> }>('/vocabulary/meta/filters')
+    apiRequest<{ topics: Array<{ tag: string; count: number }> }>(`/vocabulary/meta/filters?level=${level}`)
       .then((res) => setTopicsMeta(res.topics))
-      .catch(() => {});
-  }, []);
+      .catch(() => setTopicsMeta([]));
+  }, [level]);
 
   useEffect(() => {
     setLoading(true);
@@ -72,7 +82,7 @@ export function VocabularyPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Kho 1.000 Từ vựng HSK 3 (Chuẩn 3.0)</h1>
+          <h1>Kho 2.000 Từ vựng HSK 1–4 (Chuẩn 3.0)</h1>
           <p className="page-subtitle">
             Tra cứu nhanh chữ Hán, Pinyin có dấu thanh, nghĩa tiếng Việt & tiếng Anh, câu ví dụ kèm phát âm và đối chiếu thay đổi từ HSK 2.0 sang HSK 3.0.
           </p>
@@ -103,10 +113,11 @@ export function VocabularyPage() {
       <div className="chip-row" style={{ marginBottom: 14 }}>
         {(
           [
-            ['3', 'HSK 3 trọng tâm (500 từ)'],
-            ['all', 'Tất cả HSK 1–3 (1.000 từ)'],
-            ['2', 'Ôn nền HSK 2 (200 từ)'],
-            ['1', 'Ôn nền HSK 1 (300 từ)'],
+            ['1', 'HSK 1 (300 từ)'],
+            ['2', 'HSK 2 (200 từ)'],
+            ['3', 'HSK 3 (500 từ)'],
+            ['4', 'HSK 4 (1.000 từ)'],
+            ['all', 'Tất cả HSK 1–4 (2.000 từ)'],
           ] as const
         ).map(([val, lbl]) => (
           <button
@@ -116,7 +127,9 @@ export function VocabularyPage() {
             className={`chip ${level === val ? 'active' : ''}`}
             onClick={() => {
               setLevel(val);
+              setTopic('');
               setPage(1);
+              if (val !== 'all') setActiveLevel(Number(val) as HskLevel);
             }}
           >
             {lbl}

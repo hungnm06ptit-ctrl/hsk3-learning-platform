@@ -158,10 +158,24 @@ export function createFlashcardsRouter(store, { optionalAuth, requireAuth }) {
   router.get('/stats', optionalAuth, async (req, res, next) => {
     try {
       const catalog = await store.getCatalog();
+      const levelParam = String(req.query.level || '3');
+      const scopedVocab =
+        levelParam !== 'all' && ['1', '2', '3', '4'].includes(levelParam)
+          ? catalog.vocabulary.filter((w) => w.level === Number(levelParam))
+          : catalog.vocabulary;
+      const totalScoped = scopedVocab.length;
       const totalL3 = catalog.vocabulary.filter((w) => w.level === 3).length;
+
       const uid = req.user?.uid || null;
       if (!uid) {
-        return res.json({ due: 0, learning: 0, mastered: 0, unseenL3: totalL3 });
+        return res.json({
+          level: levelParam,
+          due: 0,
+          learning: 0,
+          mastered: 0,
+          unseen: totalScoped,
+          unseenL3: totalL3,
+        });
       }
 
       const progMap = await store.getUserVocabProgressMap(uid);
@@ -169,16 +183,28 @@ export function createFlashcardsRouter(store, { optionalAuth, requireAuth }) {
       let due = 0;
       let learning = 0;
       let mastered = 0;
+      let seenScoped = 0;
       let seenL3 = 0;
 
       for (const p of progMap.values()) {
+        if (p.level === 3) seenL3 += 1;
+        if (levelParam !== 'all' && ['1', '2', '3', '4'].includes(levelParam) && p.level !== Number(levelParam)) {
+          continue;
+        }
+        seenScoped += 1;
         if (p.nextReviewAt && p.nextReviewAt <= nowIso) due += 1;
         if (p.status === 'learning') learning += 1;
         if (p.status === 'mastered') mastered += 1;
-        if (p.level === 3) seenL3 += 1;
       }
 
-      return res.json({ due, learning, mastered, unseenL3: Math.max(0, totalL3 - seenL3) });
+      return res.json({
+        level: levelParam,
+        due,
+        learning,
+        mastered,
+        unseen: Math.max(0, totalScoped - seenScoped),
+        unseenL3: Math.max(0, totalL3 - seenL3),
+      });
     } catch (err) {
       return next(err);
     }

@@ -10,6 +10,8 @@ function loadSeedJson(filename) {
   return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
 }
 
+const CATALOG_VERSION = '3.0-2026-hsk1-4';
+
 export class FirestoreStore {
   constructor(firestore, adminAuth) {
     this.db = firestore;
@@ -36,8 +38,8 @@ export class FirestoreStore {
 
   /**
    * Loads official HSK 3.0 syllabus shards from Firestore `curriculum_catalog`.
-   * Seeds missing shards from `backend/data/seed/*.json` on first boot so all
-   * primary catalog records live persistently in Firestore Enterprise.
+   * Seeds missing or older-version shards from `backend/data/seed/*.json` on boot
+   * so all primary catalog records live persistently in Firestore Enterprise.
    */
   async getCatalog() {
     if (this.catalog) return this.catalog;
@@ -56,33 +58,52 @@ export class FirestoreStore {
   }
 
   async _loadOrSeedCatalog() {
-    const shardIds = ['lessons', 'vocab_l1', 'vocab_l2', 'vocab_l3', 'grammar', 'characters'];
+    const shardIds = [
+      'lessons',
+      'vocab_l1',
+      'vocab_l2',
+      'vocab_l3',
+      'vocab_l4_a',
+      'vocab_l4_b',
+      'grammar_1_2',
+      'grammar_3_4',
+      'chars_1_3',
+      'chars_4',
+    ];
     const refs = shardIds.map((id) => this.db.collection('curriculum_catalog').doc(id));
     const snaps = await Promise.all(refs.map((r) => r.get()));
 
     const byId = new Map();
-    let missingAny = false;
+    let needsSeed = false;
     snaps.forEach((snap, idx) => {
-      if (snap.exists && Array.isArray(snap.data()?.items)) {
-        byId.set(shardIds[idx], snap.data().items);
+      const data = snap.exists ? snap.data() : null;
+      if (data && data.version === CATALOG_VERSION && Array.isArray(data.items)) {
+        byId.set(shardIds[idx], data.items);
       } else {
-        missingAny = true;
+        needsSeed = true;
       }
     });
 
-    if (missingAny) {
+    if (needsSeed) {
       const lessons = loadSeedJson('lessons.json');
       const vocabulary = loadSeedJson('vocabulary.json');
       const grammar = loadSeedJson('grammar.json');
       const characters = loadSeedJson('characters.json');
+
+      const vocabL4 = vocabulary.filter((w) => w.level === 4);
+      const midL4 = Math.ceil(vocabL4.length / 2);
 
       const seedMap = {
         lessons,
         vocab_l1: vocabulary.filter((w) => w.level === 1),
         vocab_l2: vocabulary.filter((w) => w.level === 2),
         vocab_l3: vocabulary.filter((w) => w.level === 3),
-        grammar,
-        characters,
+        vocab_l4_a: vocabL4.slice(0, midL4),
+        vocab_l4_b: vocabL4.slice(midL4),
+        grammar_1_2: grammar.filter((g) => g.level <= 2),
+        grammar_3_4: grammar.filter((g) => g.level >= 3),
+        chars_1_3: characters.filter((c) => c.char_level <= 3),
+        chars_4: characters.filter((c) => c.char_level >= 4),
       };
 
       const nowIso = new Date().toISOString();
@@ -96,7 +117,7 @@ export class FirestoreStore {
               .doc(id)
               .set({
                 kind: id,
-                version: '3.0-2026',
+                version: CATALOG_VERSION,
                 items: seedMap[id],
                 updatedAt: nowIso,
               })
@@ -106,14 +127,18 @@ export class FirestoreStore {
       await Promise.all(writes);
     }
 
-    const lessons = [...byId.get('lessons')].sort((a, b) => a.order - b.order);
+    const lessons = [...byId.get('lessons')].sort((a, b) => (a.level || 3) - (b.level || 3) || a.order - b.order);
     const vocabulary = [
       ...byId.get('vocab_l1'),
       ...byId.get('vocab_l2'),
       ...byId.get('vocab_l3'),
-    ].sort((a, b) => a.no - b.no);
-    const grammar = [...byId.get('grammar')];
-    const characters = [...byId.get('characters')];
+      ...byId.get('vocab_l4_a'),
+      ...byId.get('vocab_l4_b'),
+    ].sort((a, b) => a.level - b.level || a.no - b.no);
+    const grammar = [...byId.get('grammar_1_2'), ...byId.get('grammar_3_4')].sort(
+      (a, b) => a.level - b.level || a.order - b.order
+    );
+    const characters = [...byId.get('chars_1_3'), ...byId.get('chars_4')];
 
     return {
       lessons,
@@ -129,7 +154,7 @@ export class FirestoreStore {
   }
 
   // ---- User Profiles ----
-  async getOrCreateProfile(uid, fallbackName = 'Học viên HSK 3') {
+  async getOrCreateProfile(uid, fallbackName = 'Học viên HSK 3.0') {
     const ref = this.db.collection('user_profiles').doc(uid);
     const snap = await ref.get();
     if (snap.exists) {
@@ -138,7 +163,7 @@ export class FirestoreStore {
     const nowIso = new Date().toISOString();
     const profile = {
       uid,
-      displayName: (fallbackName || 'Học viên HSK 3').slice(0, 80),
+      displayName: (fallbackName || 'Học viên HSK 3.0').slice(0, 80),
       dailyGoal: 25,
       streakDays: 0,
       lastStudyDate: '',

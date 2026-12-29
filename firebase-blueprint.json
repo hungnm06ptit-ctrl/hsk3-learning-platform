@@ -2,12 +2,12 @@
   "entities": {
     "CurriculumCatalog": {
       "title": "Curriculum Catalog Shard",
-      "description": "Server-managed official HSK 3.0 syllabus dataset shard (lessons, vocabulary levels 1-3, grammar points, characters).",
+      "description": "Server-managed official HSK 3.0 syllabus dataset shard (lessons, vocabulary levels 1-4, grammar points levels 1-4, characters levels 1-4).",
       "type": "object",
       "properties": {
         "kind": { "type": "string", "maxLength": 40 },
-        "version": { "type": "string", "maxLength": 20 },
-        "items": { "type": "array", "maxItems": 700 },
+        "version": { "type": "string", "maxLength": 32 },
+        "items": { "type": "array", "maxItems": 1000 },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["kind", "version", "items"]
@@ -29,13 +29,13 @@
     },
     "VocabProgress": {
       "title": "Vocabulary SRS Progress",
-      "description": "Per-user SM-2 spaced repetition state for an HSK 3.0 vocabulary word.",
+      "description": "Per-user SM-2 spaced repetition state for an HSK 3.0 vocabulary word (levels 1-4).",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "maxLength": 128 },
         "vocabId": { "type": "string", "maxLength": 32 },
-        "level": { "type": "integer", "minimum": 1, "maximum": 3 },
-        "lessonId": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "lessonId": { "type": "integer", "minimum": 0, "maximum": 500 },
         "status": { "type": "string", "enum": ["new", "learning", "mastered"] },
         "repetitions": { "type": "integer", "minimum": 0, "maximum": 10000 },
         "intervalDays": { "type": "integer", "minimum": 0, "maximum": 36500 },
@@ -48,13 +48,13 @@
     },
     "GrammarProgress": {
       "title": "Grammar Progress & Notes",
-      "description": "Per-user mastery state and personal study notes for an HSK 3.0 grammar point.",
+      "description": "Per-user mastery state and personal study notes for an HSK 3.0 grammar point (levels 1-4).",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "maxLength": 128 },
         "grammarId": { "type": "string", "maxLength": 32 },
-        "level": { "type": "integer", "minimum": 1, "maximum": 3 },
-        "lessonId": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "lessonId": { "type": "integer", "minimum": 0, "maximum": 500 },
         "status": { "type": "string", "enum": ["new", "studying", "mastered"] },
         "notes": { "type": "string", "maxLength": 1500 },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -63,13 +63,13 @@
     },
     "CharProgress": {
       "title": "Hanzi Writing Progress",
-      "description": "Per-user stroke writing practice count and mastery status for a Chinese character.",
+      "description": "Per-user stroke writing practice count and mastery status for a Chinese character (HSK 1-4).",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "maxLength": 128 },
         "char": { "type": "string", "maxLength": 4 },
-        "writingLevel": { "type": "integer", "minimum": 0, "maximum": 3 },
-        "lessonId": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "writingLevel": { "type": "integer", "minimum": 0, "maximum": 4 },
+        "lessonId": { "type": "integer", "minimum": 0, "maximum": 500 },
         "practicedCount": { "type": "integer", "minimum": 0, "maximum": 100000 },
         "quizPassed": { "type": "boolean" },
         "mastered": { "type": "boolean" },
@@ -91,13 +91,13 @@
     },
     "QuizAttempt": {
       "title": "Quiz & Mock Exam Attempt",
-      "description": "Server-graded practice quiz or timed HSK 3.0 mock exam result.",
+      "description": "Server-graded practice quiz or timed HSK 3.0 mock exam result (levels 1-4).",
       "type": "object",
       "properties": {
         "ownerId": { "type": "string", "maxLength": 128 },
         "mode": { "type": "string", "maxLength": 32 },
-        "level": { "type": "integer", "minimum": 1, "maximum": 3 },
-        "lessonId": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "level": { "type": "integer", "minimum": 1, "maximum": 4 },
+        "lessonId": { "type": "integer", "minimum": 0, "maximum": 500 },
         "totalQuestions": { "type": "integer", "minimum": 1, "maximum": 50 },
         "correctCount": { "type": "integer", "minimum": 0, "maximum": 50 },
         "scorePercent": { "type": "integer", "minimum": 0, "maximum": 100 },

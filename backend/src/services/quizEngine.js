@@ -208,22 +208,33 @@ function buildReorderQuestion(word, idx) {
 
 export function generateQuiz(catalog, { mode = 'vocab', level = 3, lessonId = null, count = 10 }) {
   const safeCount = Math.min(Math.max(Number(count) || 10, 5), 40);
+  const lessonObj = lessonId ? catalog.lessonById.get(Number(lessonId)) : null;
+  const effectiveLevel = lessonObj?.level || (Number(level) >= 1 && Number(level) <= 4 ? Number(level) : 3);
 
   let vocabPool = catalog.vocabulary;
   if (lessonId) {
     vocabPool = vocabPool.filter((w) => w.lesson_id === Number(lessonId));
-  } else if (level && Number(level) >= 1 && Number(level) <= 3) {
-    vocabPool = vocabPool.filter((w) => w.level === Number(level));
+  } else {
+    vocabPool = vocabPool.filter((w) => w.level === effectiveLevel);
   }
   if (vocabPool.length < 10) {
-    vocabPool = catalog.vocabulary.filter((w) => w.level === 3);
+    vocabPool = catalog.vocabulary.filter((w) => w.level === effectiveLevel);
   }
-  const allDistractorPool = catalog.vocabulary;
+
+  const sameLevelDistractors = catalog.vocabulary.filter((w) => w.level === effectiveLevel);
+  const distractorPool = sameLevelDistractors.length >= 20 ? sameLevelDistractors : catalog.vocabulary;
 
   let grammarPool = catalog.grammar.filter((g) => Boolean(g.exercise));
   if (lessonId) {
     const scoped = grammarPool.filter((g) => g.lesson_id === Number(lessonId));
-    if (scoped.length >= 3) grammarPool = scoped;
+    if (scoped.length >= 3) {
+      grammarPool = scoped;
+    } else {
+      grammarPool = grammarPool.filter((g) => g.level === effectiveLevel);
+    }
+  } else {
+    const scoped = grammarPool.filter((g) => g.level === effectiveLevel);
+    if (scoped.length >= 5) grammarPool = scoped;
   }
 
   let questions = [];
@@ -233,51 +244,55 @@ export function generateQuiz(catalog, { mode = 'vocab', level = 3, lessonId = nu
     const listeningWords = shuffle(vocabPool.filter((w) => w.example_zh)).slice(0, 8);
     const clozeWords = shuffle(vocabPool.filter((w) => w.example_cloze)).slice(0, 8);
     const grammarQs = shuffle(grammarPool).slice(0, 8);
-    const reorderWords = shuffle(
-      vocabPool.filter((w) => w.example_zh && w.example_zh.length >= 7 && w.example_zh.length <= 20)
-    ).slice(0, 6);
+    const reorderCandidates = vocabPool.filter(
+      (w) => w.example_zh && w.example_zh.length >= 5 && w.example_zh.length <= 24
+    );
+    const reorderWords = shuffle(reorderCandidates.length >= 6 ? reorderCandidates : vocabPool.filter((w) => w.example_zh)).slice(0, 6);
 
     questions = [
-      ...listeningWords.map((w, i) => buildListeningQuestion(w, allDistractorPool, i)),
-      ...clozeWords.map((w, i) => buildClozeQuestion(w, allDistractorPool, i)),
+      ...listeningWords.map((w, i) => buildListeningQuestion(w, distractorPool, i)),
+      ...clozeWords.map((w, i) => buildClozeQuestion(w, distractorPool, i)),
       ...grammarQs.map((g, i) => buildGrammarQuestion(g, i)),
       ...reorderWords.map((w, i) => buildReorderQuestion(w, i)),
     ];
-    timeLimitSeconds = 25 * 60;
+    timeLimitSeconds = effectiveLevel >= 4 ? 30 * 60 : effectiveLevel === 1 ? 20 * 60 : 25 * 60;
   } else if (mode === 'lesson_test') {
     const vPick = shuffle(vocabPool).slice(0, 4);
     const cPick = shuffle(vocabPool.filter((w) => w.example_cloze)).slice(0, 3);
     const gPick = shuffle(grammarPool).slice(0, 3);
-    const rPick = shuffle(vocabPool.filter((w) => w.example_zh && w.example_zh.length >= 6)).slice(0, 2);
+    const rCandidates = vocabPool.filter((w) => w.example_zh && w.example_zh.length >= 5);
+    const rPick = shuffle(rCandidates).slice(0, 2);
     questions = [
-      ...vPick.map((w, i) => buildVocabQuestion(w, allDistractorPool, i)),
-      ...cPick.map((w, i) => buildClozeQuestion(w, allDistractorPool, i)),
+      ...vPick.map((w, i) => buildVocabQuestion(w, distractorPool, i)),
+      ...cPick.map((w, i) => buildClozeQuestion(w, distractorPool, i)),
       ...gPick.map((g, i) => buildGrammarQuestion(g, i)),
       ...rPick.map((w, i) => buildReorderQuestion(w, i)),
     ];
     timeLimitSeconds = 10 * 60;
   } else if (mode === 'cloze') {
     const picked = shuffle(vocabPool.filter((w) => w.example_cloze)).slice(0, safeCount);
-    questions = picked.map((w, i) => buildClozeQuestion(w, allDistractorPool, i));
+    questions = picked.map((w, i) => buildClozeQuestion(w, distractorPool, i));
   } else if (mode === 'listening') {
     const picked = shuffle(vocabPool.filter((w) => w.example_zh)).slice(0, safeCount);
-    questions = picked.map((w, i) => buildListeningQuestion(w, allDistractorPool, i));
+    questions = picked.map((w, i) => buildListeningQuestion(w, distractorPool, i));
   } else if (mode === 'grammar') {
     const picked = shuffle(grammarPool).slice(0, safeCount);
     questions = picked.map((g, i) => buildGrammarQuestion(g, i));
   } else if (mode === 'reorder') {
-    const picked = shuffle(
-      vocabPool.filter((w) => w.example_zh && w.example_zh.length >= 6 && w.example_zh.length <= 22)
-    ).slice(0, safeCount);
+    const rCandidates = vocabPool.filter((w) => w.example_zh && w.example_zh.length >= 5 && w.example_zh.length <= 24);
+    const picked = shuffle(rCandidates.length >= safeCount ? rCandidates : vocabPool.filter((w) => w.example_zh)).slice(
+      0,
+      safeCount
+    );
     questions = picked.map((w, i) => buildReorderQuestion(w, i));
   } else {
     const picked = shuffle(vocabPool).slice(0, safeCount);
-    questions = picked.map((w, i) => buildVocabQuestion(w, allDistractorPool, i));
+    questions = picked.map((w, i) => buildVocabQuestion(w, distractorPool, i));
   }
 
   return {
     mode,
-    level: Number(level) || 3,
+    level: effectiveLevel,
     lessonId: lessonId ? Number(lessonId) : null,
     timeLimitSeconds,
     totalQuestions: questions.length,

@@ -173,13 +173,32 @@ test.after(async () => {
   if (server) await new Promise((resolve) => server.close(resolve));
 });
 
-test('GET /api/health returns complete HSK 3.0 counts', async () => {
+test('GET /api/health returns complete HSK 1-4 (3.0) counts', async () => {
   const { status, data } = await reqJson('/api/health');
   assert.equal(status, 200);
-  assert.equal(data.counts.lessons, 20);
-  assert.equal(data.counts.vocabulary, 1000);
-  assert.equal(data.counts.grammar, 208);
-  assert.equal(data.counts.characters, 655);
+  assert.equal(data.counts.lessons, 67);
+  assert.equal(data.counts.vocabulary, 2000);
+  assert.equal(data.counts.grammar, 286);
+  assert.equal(data.counts.characters, 1096);
+});
+
+test('Overview: returns level-scoped stats and 4-level breakdown for HSK 1-4', async () => {
+  const ov4 = await reqJson('/api/overview?level=4', { token: TOKEN });
+  assert.equal(ov4.status, 200);
+  assert.equal(ov4.data.selectedLevel, 4);
+  assert.equal(ov4.data.byLevel.length, 4);
+  assert.equal(ov4.data.totals.vocabLevel, 1000);
+  assert.equal(ov4.data.totals.grammarLevel, 76);
+  assert.equal(ov4.data.totals.writingCharsLevel, 150);
+  assert.equal(ov4.data.totals.lessonsLevel, 25);
+  assert.equal(ov4.data.recommendedLesson.level, 4);
+
+  const ov1 = await reqJson('/api/overview?level=1');
+  assert.equal(ov1.status, 200);
+  assert.equal(ov1.data.selectedLevel, 1);
+  assert.equal(ov1.data.totals.vocabLevel, 300);
+  assert.equal(ov1.data.totals.grammarLevel, 48);
+  assert.equal(ov1.data.totals.lessonsLevel, 12);
 });
 
 test('Firebase Auth profile sync & update works and rejects unauthenticated writes', async () => {
@@ -199,22 +218,50 @@ test('Firebase Auth profile sync & update works and rejects unauthenticated writ
   assert.equal(patch.data.user.dailyGoal, 40);
 });
 
-test('Lessons: lists 20 lessons and returns Lesson 1 detail', async () => {
-  const list = await reqJson('/api/lessons', { token: TOKEN });
-  assert.equal(list.status, 200);
-  assert.equal(list.data.lessons.length, 20);
+test('Lessons: lists all 67 lessons and filters per level (HSK 1, 2, 3, 4)', async () => {
+  const listAll = await reqJson('/api/lessons', { token: TOKEN });
+  assert.equal(listAll.status, 200);
+  assert.equal(listAll.data.lessons.length, 67);
 
-  const detail = await reqJson('/api/lessons/1', { token: TOKEN });
-  assert.equal(detail.status, 200);
-  assert.equal(detail.data.vocabulary.length, 25);
-  assert.equal(detail.data.grammar.length, 4);
-  assert.equal(detail.data.characters.length, 8);
+  const list1 = await reqJson('/api/lessons?level=1');
+  const list2 = await reqJson('/api/lessons?level=2');
+  const list3 = await reqJson('/api/lessons?level=3');
+  const list4 = await reqJson('/api/lessons?level=4');
+  assert.equal(list1.data.lessons.length, 12);
+  assert.equal(list2.data.lessons.length, 10);
+  assert.equal(list3.data.lessons.length, 20);
+  assert.equal(list4.data.lessons.length, 25);
+
+  const detailL3 = await reqJson('/api/lessons/1', { token: TOKEN });
+  assert.equal(detailL3.status, 200);
+  assert.equal(detailL3.data.lesson.level, 3);
+  assert.equal(detailL3.data.vocabulary.length, 25);
+  assert.equal(detailL3.data.grammar.length, 4);
+  assert.equal(detailL3.data.characters.length, 8);
+  assert.equal(detailL3.data.prevLesson, null);
+
+  const detailL1 = await reqJson('/api/lessons/101', { token: TOKEN });
+  assert.equal(detailL1.status, 200);
+  assert.equal(detailL1.data.lesson.level, 1);
+  assert.ok(detailL1.data.vocabulary.length >= 20);
+  assert.ok(detailL1.data.characters.length > 0);
+
+  const detailL4 = await reqJson('/api/lessons/401', { token: TOKEN });
+  assert.equal(detailL4.status, 200);
+  assert.equal(detailL4.data.lesson.level, 4);
+  assert.equal(detailL4.data.vocabulary.length, 40);
+  assert.ok(detailL4.data.characters.length > 0);
 });
 
-test('Vocabulary: filters 186 new HSK 3.0 words, searches 高铁, and updates status', async () => {
+test('Vocabulary: filters HSK 1-4 words, 186 new HSK 3 words, searches 高铁, and updates status', async () => {
   const res = await reqJson('/api/vocabulary?level=3&change=new&limit=10');
   assert.equal(res.status, 200);
   assert.equal(res.data.pagination.total, 186);
+
+  const l4 = await reqJson('/api/vocabulary?level=4&limit=10');
+  assert.equal(l4.status, 200);
+  assert.equal(l4.data.pagination.total, 1000);
+  assert.ok(l4.data.items.every((w) => Boolean(w.vi)));
 
   const search = await reqJson('/api/vocabulary?level=all&search=%E9%AB%98%E9%93%81');
   assert.equal(search.status, 200);
@@ -230,10 +277,15 @@ test('Vocabulary: filters 186 new HSK 3.0 words, searches 高铁, and updates st
   assert.equal(upd.data.status, 'mastered');
 });
 
-test('Grammar: fetches all 81 Level 3 points and saves personal notes', async () => {
-  const list = await reqJson('/api/grammar?level=3', { token: TOKEN });
-  assert.equal(list.status, 200);
-  assert.equal(list.data.items.length, 81);
+test('Grammar: fetches all 286 HSK 1-4 points (48/81/81/76) and saves personal notes', async () => {
+  const l1 = await reqJson('/api/grammar?level=1');
+  const l2 = await reqJson('/api/grammar?level=2');
+  const l3 = await reqJson('/api/grammar?level=3', { token: TOKEN });
+  const l4 = await reqJson('/api/grammar?level=4');
+  assert.equal(l1.data.items.length, 48);
+  assert.equal(l2.data.items.length, 81);
+  assert.equal(l3.data.items.length, 81);
+  assert.equal(l4.data.items.length, 76);
 
   const upd = await reqJson('/api/grammar/L3-54/progress', {
     method: 'POST',
@@ -244,12 +296,17 @@ test('Grammar: fetches all 81 Level 3 points and saves personal notes', async ()
   assert.equal(upd.data.status, 'mastered');
 });
 
-test('Characters: filters 150 HSK 3 writing characters and logs stroke practice', async () => {
-  const list = await reqJson('/api/characters?level=3&writingOnly=true&limit=200');
-  assert.equal(list.status, 200);
-  assert.equal(list.data.pagination.total, 150);
+test('Characters: filters writing chars across HSK 2 (100), 3 (150), 4 (150) and logs stroke practice', async () => {
+  const l2w = await reqJson('/api/characters?level=2&writingOnly=true&limit=200');
+  const l3w = await reqJson('/api/characters?level=3&writingOnly=true&limit=200');
+  const l4w = await reqJson('/api/characters?level=4&writingOnly=true&limit=200');
+  const allW = await reqJson('/api/characters?level=all&writingOnly=true&limit=50');
+  assert.equal(l2w.data.pagination.total, 100);
+  assert.equal(l3w.data.pagination.total, 150);
+  assert.equal(l4w.data.pagination.total, 150);
+  assert.equal(allW.data.pagination.total, 400);
 
-  const ch = list.data.items[0].char;
+  const ch = l4w.data.items[0].char;
   const prac = await reqJson(`/api/characters/${encodeURIComponent(ch)}/practice`, {
     method: 'POST',
     token: TOKEN,
@@ -259,10 +316,11 @@ test('Characters: filters 150 HSK 3 writing characters and logs stroke practice'
   assert.equal(prac.data.mastered, true);
 });
 
-test('Flashcards SRS: loads deck and updates SM-2 interval on review', async () => {
-  const deck = await reqJson('/api/flashcards/due?level=3&limit=10', { token: TOKEN });
+test('Flashcards SRS: loads HSK 4 deck, updates SM-2 interval, and returns level stats', async () => {
+  const deck = await reqJson('/api/flashcards/due?level=4&limit=10', { token: TOKEN });
   assert.equal(deck.status, 200);
   assert.equal(deck.data.cards.length, 10);
+  assert.ok(deck.data.cards.every((c) => c.level === 4));
 
   const cardId = deck.data.cards[0].id;
   const rev = await reqJson('/api/flashcards/review', {
@@ -272,13 +330,17 @@ test('Flashcards SRS: loads deck and updates SM-2 interval on review', async () 
   });
   assert.equal(rev.status, 200);
   assert.equal(rev.data.srs.intervalDays, 4);
+
+  const stats = await reqJson('/api/flashcards/stats?level=4', { token: TOKEN });
+  assert.equal(stats.status, 200);
+  assert.equal(stats.data.unseen, 999);
 });
 
 test('Bookmarks: toggles and lists saved items', async () => {
   const t1 = await reqJson('/api/bookmarks/toggle', {
     method: 'POST',
     token: TOKEN,
-    body: { itemType: 'grammar', itemId: 'L3-38' },
+    body: { itemType: 'grammar', itemId: 'L4-01' },
   });
   assert.equal(t1.status, 200);
   assert.equal(t1.data.bookmarked, true);
@@ -288,16 +350,25 @@ test('Bookmarks: toggles and lists saved items', async () => {
   assert.equal(list.data.grammar.length, 1);
 });
 
-test('Quiz & Mock Exam: generates 30-question exam and grades submission', async () => {
-  const gen = await reqJson('/api/quiz/generate', {
+test('Quiz & Mock Exam: generates 30-question exams for HSK 1, 2, 3, and 4 and grades submission', async () => {
+  for (const lv of [1, 2, 3, 4]) {
+    const gen = await reqJson('/api/quiz/generate', {
+      method: 'POST',
+      token: TOKEN,
+      body: { mode: 'mock_exam', level: lv },
+    });
+    assert.equal(gen.status, 200);
+    assert.equal(gen.data.level, lv);
+    assert.equal(gen.data.totalQuestions, 30);
+  }
+
+  const genL4 = await reqJson('/api/quiz/generate', {
     method: 'POST',
     token: TOKEN,
-    body: { mode: 'mock_exam', level: 3 },
+    body: { mode: 'mock_exam', level: 4 },
   });
-  assert.equal(gen.status, 200);
-  assert.equal(gen.data.totalQuestions, 30);
 
-  const items = gen.data.questions.map((q, idx) => ({
+  const items = genL4.data.questions.map((q, idx) => ({
     qid: q.qid,
     type: q.type,
     section: q.section,
@@ -312,7 +383,7 @@ test('Quiz & Mock Exam: generates 30-question exam and grades submission', async
   const sub = await reqJson('/api/quiz/submit', {
     method: 'POST',
     token: TOKEN,
-    body: { mode: 'mock_exam', level: 3, durationSeconds: 420, items },
+    body: { mode: 'mock_exam', level: 4, durationSeconds: 420, items },
   });
   assert.equal(sub.status, 200);
   assert.equal(sub.data.scorePercent, 80);
@@ -322,4 +393,5 @@ test('Quiz & Mock Exam: generates 30-question exam and grades submission', async
   const hist = await reqJson('/api/quiz/history', { token: TOKEN });
   assert.equal(hist.status, 200);
   assert.equal(hist.data.attempts.length, 1);
+  assert.equal(hist.data.attempts[0].level, 4);
 });

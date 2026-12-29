@@ -4,6 +4,7 @@ import { Search, PenTool, CheckCircle2, Bookmark } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { HanziChar } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { useLevel, type HskLevel } from '../context/LevelContext';
 import { AudioButton } from '../components/AudioButton';
 import { ToneText } from '../components/ToneText';
 import { HanziWriterPad } from '../components/HanziWriterPad';
@@ -13,11 +14,21 @@ interface CharsResponse {
   pagination: { page: number; limit: number; total: number; totalPages: number };
 }
 
+type CharScope = 'write2' | 'write3' | 'write4' | 'writeAll' | 'read1' | 'read4' | 'all';
+
+function defaultScopeForLevel(lv: HskLevel): CharScope {
+  if (lv === 1) return 'read1';
+  if (lv === 2) return 'write2';
+  if (lv === 4) return 'write4';
+  return 'write3';
+}
+
 export function CharactersPage() {
   const { user, ensureSignedIn } = useAuth();
+  const { activeLevel } = useLevel();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [scope, setScope] = useState<'write3' | 'writeAll' | 'read3' | 'all'>('write3');
+  const [scope, setScope] = useState<CharScope>(() => defaultScopeForLevel(activeLevel));
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
 
@@ -26,6 +37,11 @@ export function CharactersPage() {
   const [selected, setSelected] = useState<HanziChar | null>(null);
 
   const queryChar = searchParams.get('char');
+
+  useEffect(() => {
+    setScope(defaultScopeForLevel(activeLevel));
+    setPage(1);
+  }, [activeLevel]);
 
   useEffect(() => {
     if (queryChar) {
@@ -38,14 +54,22 @@ export function CharactersPage() {
   useEffect(() => {
     setLoading(true);
     const params = new URLSearchParams({ page: String(page), limit: '72' });
-    if (scope === 'write3') {
+    if (scope === 'write2') {
+      params.set('level', '2');
+      params.set('writingOnly', 'true');
+    } else if (scope === 'write3') {
       params.set('level', '3');
+      params.set('writingOnly', 'true');
+    } else if (scope === 'write4') {
+      params.set('level', '4');
       params.set('writingOnly', 'true');
     } else if (scope === 'writeAll') {
       params.set('level', 'all');
       params.set('writingOnly', 'true');
-    } else if (scope === 'read3') {
-      params.set('level', '3');
+    } else if (scope === 'read1') {
+      params.set('level', '1');
+    } else if (scope === 'read4') {
+      params.set('level', '4');
     } else {
       params.set('level', 'all');
     }
@@ -54,12 +78,12 @@ export function CharactersPage() {
     apiRequest<CharsResponse>(`/characters?${params.toString()}`)
       .then((res) => {
         setData(res);
-        if (!selected && !queryChar && res.items[0]) {
-          setSelected(res.items[0]);
+        if (!queryChar && res.items[0]) {
+          setSelected((prev) => (prev && res.items.some((i) => i.char === prev.char) ? prev : res.items[0]));
         }
       })
       .finally(() => setLoading(false));
-  }, [scope, search, page, user]);
+  }, [scope, search, page, user, queryChar]);
 
   const handleSelectChar = (c: HanziChar) => {
     setSelected(c);
@@ -120,9 +144,9 @@ export function CharactersPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Chữ Hán & Phòng tập viết chuẩn nét</h1>
+          <h1>Chữ Hán & Phòng tập viết chuẩn nét (HSK 1–4)</h1>
           <p className="page-subtitle">
-            Trọn bộ <strong>655 chữ Hán nhận đọc HSK 1–3</strong> và <strong>150 chữ Hán bắt buộc viết tay HSK 3 (chuẩn 3.0)</strong> với mô phỏng thứ tự nét & bảng vẽ kiểm tra trực tiếp trên ô chữ 米字格.
+            Trọn bộ <strong>1.096 chữ Hán nhận đọc HSK 1–4</strong> và <strong>400 chữ Hán bắt buộc viết tay</strong> (100 HSK 2, 150 HSK 3, 150 HSK 4) kèm mô phỏng thứ tự nét & bảng vẽ kiểm tra trực tiếp trên ô chữ 米字格.
           </p>
         </div>
       </div>
@@ -130,10 +154,13 @@ export function CharactersPage() {
       <div className="chip-row" style={{ marginBottom: 14 }}>
         {(
           [
-            ['write3', '150 chữ bắt buộc viết HSK 3'],
-            ['writeAll', '250 chữ luyện viết HSK 2–3'],
-            ['read3', '284 chữ nhận đọc mới HSK 3'],
-            ['all', 'Toàn bộ 655 chữ HSK 1–3'],
+            ['read1', 'HSK 1 đọc (246)'],
+            ['write2', 'HSK 2 viết (100)'],
+            ['write3', 'HSK 3 viết (150)'],
+            ['write4', 'HSK 4 viết (150)'],
+            ['writeAll', 'Tất cả chữ viết (400)'],
+            ['read4', 'HSK 4 nhận đọc (441)'],
+            ['all', 'Toàn bộ HSK 1–4 (1.096)'],
           ] as const
         ).map(([val, lbl]) => (
           <button

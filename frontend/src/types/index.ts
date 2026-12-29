@@ -11,6 +11,7 @@ export interface User {
 
 export interface LessonSummary {
   id: number;
+  level: number;
   slug: string;
   order: number;
   unit: string;
@@ -174,24 +175,56 @@ export interface QuizQuestion {
   explanation: string;
 }
 
+export interface LevelProgressSummary {
+  level: number;
+  lessonsTotal: number;
+  vocabTotal: number;
+  vocabNewIn30: number;
+  grammarTotal: number;
+  charsReadTotal: number;
+  writingCharsTotal: number;
+  charsTarget: number;
+  vocabMastered: number;
+  vocabLearning: number;
+  grammarMastered: number;
+  charsMastered: number;
+  completionPercent: number;
+}
+
 export interface OverviewData {
   authenticated: boolean;
+  selectedLevel: number;
+  byLevel: LevelProgressSummary[];
   totals: {
     vocabTotal: number;
+    vocabLevel: number;
+    vocabLevelNewIn30: number;
     vocabLevel3: number;
     vocabNewIn30: number;
     grammarTotal: number;
+    grammarLevel: number;
     grammarLevel3: number;
     charsTotal: number;
+    charsReadLevel: number;
+    writingCharsLevel: number;
+    charsTargetLevel: number;
+    writingCharsTotal: number;
     writingCharsLevel3: number;
     lessonsTotal: number;
+    lessonsLevel: number;
   };
   progress: {
+    vocabMastered: number;
+    vocabLearning: number;
     vocabMasteredL3: number;
     vocabLearningL3: number;
     vocabMasteredAll: number;
+    grammarMastered: number;
     grammarMasteredL3: number;
+    grammarMasteredAll: number;
+    charsMastered: number;
     charsMasteredL3: number;
+    charsMasteredAll: number;
     dueFlashcards: number;
     bookmarksCount: number;
     todayActions: number;
@@ -201,6 +234,7 @@ export interface OverviewData {
   heatmap: Array<{ date: string; actions: number; reviews: number; quizzes: number }>;
   recommendedLesson: {
     id: number;
+    level: number;
     slug: string;
     order: number;
     unit: string;

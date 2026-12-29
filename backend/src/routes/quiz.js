@@ -5,15 +5,15 @@ import { computeSm2 } from '../services/srs.js';
 
 const generateSchema = z.object({
   mode: z.enum(['vocab', 'cloze', 'listening', 'grammar', 'reorder', 'lesson_test', 'mock_exam']).default('vocab'),
-  level: z.number().int().min(1).max(3).optional().default(3),
-  lessonId: z.number().int().min(1).max(20).nullable().optional(),
+  level: z.number().int().min(1).max(4).optional().default(3),
+  lessonId: z.number().int().min(1).max(500).nullable().optional(),
   count: z.number().int().min(5).max(40).optional().default(10),
 });
 
 const submitSchema = z.object({
   mode: z.string().min(1).max(32),
-  level: z.number().int().min(1).max(3).optional().default(3),
-  lessonId: z.number().int().min(1).max(20).nullable().optional(),
+  level: z.number().int().min(1).max(4).optional().default(3),
+  lessonId: z.number().int().min(1).max(500).nullable().optional(),
   durationSeconds: z.number().int().min(0).max(86400).optional().default(0),
   items: z
     .array(

@@ -1,23 +1,24 @@
-# HánNgữ HSK 3.0 — Nền tảng học trọn bộ HSK 3 chuẩn mới (Full-Stack BE + FE)
+# HánNgữ HSK 3.0 — Nền tảng học trọn bộ HSK 1–4 chuẩn mới (Full-Stack BE + FE)
 
-Ứng dụng web full-stack hỗ trợ học toàn diện **HSK 3 theo chuẩn HSK 3.0 (giáo trình 2025–2026)** với giao diện giấy mực Á Đông dễ nhìn, hỗ trợ chế độ Sáng / Tối dịu mắt, đồng bộ tiến độ thời gian thực qua **Firebase Authentication (Google Sign-In)**, **Firestore Enterprise** và triển khai trên **Google Cloud Run**.
+Ứng dụng web full-stack hỗ trợ học toàn diện **HSK 1, HSK 2, HSK 3 và HSK 4 theo chuẩn HSK 3.0 (giáo trình 2025–2026)** với giao diện giấy mực Á Đông dễ nhìn, hỗ trợ chế độ Sáng / Tối dịu mắt, đồng bộ tiến độ thời gian thực qua **Firebase Authentication (Google Sign-In)**, **Firestore Enterprise** và triển khai trên **Google Cloud Run**.
 
 ## Tính năng nổi bật
 
-- **Lộ trình 20 Bài học theo chủ đề**: Phân bổ khoa học toàn bộ **500 từ vựng trọng tâm HSK 3**, **81 điểm ngữ pháp cấp 3** và **150 chữ Hán bắt buộc viết tay** thành 20 bài học thực tế.
-- **Kho 1.000 Từ vựng chuẩn HSK 3.0 (HSK 1–3)**:
-  - 500 từ HSK 3 trọng tâm + 500 từ nền tảng HSK 1–2.
-  - Đầy đủ chữ giản thể/phồn thể, Pinyin tô màu 4 thanh điệu, từ loại, nghĩa tiếng Việt & tiếng Anh, câu ví dụ, câu điền từ (cloze), đối chiếu thay đổi **HSK 2.0 → 3.0** (`186` từ mới), phân tích chữ Hán cấu thành và phát âm `zh-CN` (tốc độ chuẩn & chậm `0.72x`).
-- **Hệ thống 208 Điểm Ngữ pháp chuẩn HSK 3.0**:
-  - Trọn bộ **81 điểm ngữ pháp cấp 3 (`【三01】–【三81】`)** kèm công thức nổi bật, giải thích tiếng Việt, mẹo tránh lỗi thi, ví dụ có âm thanh và **81 bài tập vận dụng nhanh**.
-  - Kèm **127 điểm ngữ pháp nền tảng HSK 1–2** và mục ghi chú cá nhân đồng bộ trên Firestore.
-- **655 Chữ Hán & Phòng tập viết thứ tự nét (`米字格`)**:
-  - Trọn bộ **150 chữ Hán bắt buộc viết tay HSK 3**, 100 chữ viết HSK 2 và 655 chữ nhận đọc HSK 1–3.
-  - Dữ liệu nét chữ đóng gói sẵn offline (`frontend/public/hanzi-data/`), hỗ trợ mô phỏng thứ tự nét chuẩn và tự viết kiểm tra từng nét bằng `hanzi-writer`.
-- **Flashcard SRS thuật toán SM-2**:
+- **Lộ trình 67 Bài học theo chủ đề (HSK 1–4)**:
+  - **HSK 1**: 12 bài (`300` từ vựng, `48` ngữ pháp, `246` chữ Hán nhận đọc)
+  - **HSK 2**: 10 bài (`200` từ vựng, `81` ngữ pháp, `100` chữ Hán viết tay)
+  - **HSK 3**: 20 bài (`500` từ vựng, `81` ngữ pháp, `150` chữ Hán viết tay)
+  - **HSK 4**: 25 bài (`1.000` từ vựng, `76` ngữ pháp, `150` chữ Hán viết tay)
+- **Kho 2.000 Từ vựng chuẩn HSK 3.0 (HSK 1–4)**:
+  - Đầy đủ chữ giản thể/phồn thể, Pinyin tô màu 4 thanh điệu, từ loại, nghĩa tiếng Việt & tiếng Anh, câu ví dụ, câu điền từ (cloze), đối chiếu thay đổi **HSK 2.0 → 3.0**, phân tích chữ Hán cấu thành và phát âm `zh-CN` (tốc độ chuẩn & chậm `0.72x`).
+- **Hệ thống 286 Điểm Ngữ pháp chuẩn HSK 3.0**:
+  - Trọn bộ **48 điểm HSK 1**, **81 điểm HSK 2**, **81 điểm HSK 3** và **76 điểm HSK 4** kèm công thức nổi bật, giải thích tiếng Việt, mẹo tránh lỗi thi, ví dụ có âm thanh, ghi chú cá nhân và **286 bài tập vận dụng nhanh**.
+- **1.096 Chữ Hán & Phòng tập viết thứ tự nét (`米字格`)**:
+  - Đóng gói sẵn 100% dữ liệu thứ tự nét cho cả **1.096 chữ nhận đọc** và **400 chữ bắt buộc viết tay** (100 HSK 2, 150 HSK 3, 150 HSK 4), hỗ trợ mô phỏng nét và tự viết kiểm tra từng nét bằng `hanzi-writer`.
+- **Flashcard SRS thuật toán SM-2 theo từng cấp độ & bài học**:
   - Lên lịch ôn tập ngắt quãng thông minh (`Quên / Khó / Nhớ / Dễ`), hỗ trợ chế độ câu đục lỗ (Cloze), phím tắt (`Space`, `1–4`, `R`), chuỗi ngày học (Streak) và biểu đồ 14 ngày.
-- **Trung tâm Luyện tập & Đề thi thử HSK 3.0 (30 câu · 25 phút)**:
-  - 5 dạng luyện chuyên sâu (Từ vựng, Điền từ Cloze, Nghe hiểu, Ngữ pháp, Sắp xếp câu) + Đề thi thử 4 kỹ năng tính giờ, chấm điểm tự động trên Backend, chữa bài chi tiết và lưu lịch sử thi.
+- **Trung tâm Luyện tập & Đề thi thử chuẩn HSK 1–4 (30 câu tính giờ)**:
+  - 5 dạng luyện chuyên sâu (Từ vựng, Điền từ Cloze, Nghe hiểu, Ngữ pháp, Sắp xếp câu) + Đề thi thử 4 kỹ năng cho từng cấp độ HSK 1, 2, 3 và 4, chấm điểm tự động trên Backend, chữa bài chi tiết và lưu lịch sử thi.
 - **Đăng nhập Google & Sổ tay cá nhân**:
   - Khách vào học và xem toàn bộ giáo trình ngay lập tức; khi lưu tiến độ/đánh dấu sẽ bật **Đăng nhập bằng Google** (Firebase Auth) để đồng bộ trên mọi thiết bị.
 

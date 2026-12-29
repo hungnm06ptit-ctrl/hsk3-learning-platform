@@ -13,6 +13,7 @@ function buildEmptyHeatmap(days) {
 function formatLessonBrief(l, masteredVocab = 0) {
   return {
     id: l.id,
+    level: l.level || 3,
     slug: l.slug,
     order: l.order,
     unit: l.unit,
@@ -26,35 +27,142 @@ function formatLessonBrief(l, masteredVocab = 0) {
   };
 }
 
+function buildLevelStats(catalog, vocabMap, grammarMap, charMap) {
+  const levels = [1, 2, 3, 4];
+  return levels.map((lv) => {
+    const lessonsTotal = catalog.lessons.filter((l) => l.level === lv).length;
+    const vocabTotal = catalog.vocabulary.filter((w) => w.level === lv).length;
+    const vocabNewIn30 = catalog.vocabulary.filter((w) => w.level === lv && w.change === 'new').length;
+    const grammarTotal = catalog.grammar.filter((g) => g.level === lv).length;
+    const charsReadTotal = catalog.characters.filter((c) => c.char_level === lv).length;
+    const writingCharsTotal = catalog.characters.filter((c) => c.writing_level === lv).length;
+
+    let vocabMastered = 0;
+    let vocabLearning = 0;
+    if (vocabMap) {
+      for (const prog of vocabMap.values()) {
+        if (prog.level !== lv) continue;
+        if (prog.status === 'mastered') vocabMastered += 1;
+        else if (prog.status === 'learning') vocabLearning += 1;
+      }
+    }
+
+    let grammarMastered = 0;
+    if (grammarMap) {
+      for (const gp of grammarMap.values()) {
+        if (gp.level === lv && gp.status === 'mastered') grammarMastered += 1;
+      }
+    }
+
+    let charsMastered = 0;
+    if (charMap) {
+      for (const cp of charMap.values()) {
+        if (!cp.mastered) continue;
+        const meta = catalog.charByGlyph.get(cp.char);
+        if (!meta) continue;
+        if (lv === 1 ? meta.char_level === 1 : meta.writing_level === lv) {
+          charsMastered += 1;
+        }
+      }
+    }
+
+    const charsTarget = lv === 1 ? charsReadTotal : writingCharsTotal;
+    const denom = vocabTotal + grammarTotal + charsTarget;
+    const done = vocabMastered + grammarMastered + charsMastered;
+    const completionPercent = denom > 0 ? Math.min(100, Math.round((done / denom) * 100)) : 0;
+
+    return {
+      level: lv,
+      lessonsTotal,
+      vocabTotal,
+      vocabNewIn30,
+      grammarTotal,
+      charsReadTotal,
+      writingCharsTotal,
+      charsTarget,
+      vocabMastered,
+      vocabLearning,
+      grammarMastered,
+      charsMastered,
+      completionPercent,
+    };
+  });
+}
+
 export function createOverviewRouter(store, { optionalAuth }) {
   const router = Router();
 
   router.get('/', optionalAuth, async (req, res, next) => {
     try {
       const catalog = await store.getCatalog();
-      const totals = {
-        vocabTotal: catalog.vocabulary.length,
-        vocabLevel3: catalog.vocabulary.filter((w) => w.level === 3).length,
-        vocabNewIn30: catalog.vocabulary.filter((w) => w.level === 3 && w.change === 'new').length,
-        grammarTotal: catalog.grammar.length,
-        grammarLevel3: catalog.grammar.filter((g) => g.level === 3).length,
-        charsTotal: catalog.characters.length,
-        writingCharsLevel3: catalog.characters.filter((c) => c.writing_level === 3).length,
-        lessonsTotal: catalog.lessons.length,
-      };
+      const rawLevel = Number(req.query.level);
+      const selectedLevel = [1, 2, 3, 4].includes(rawLevel) ? rawLevel : 3;
 
       const uid = req.user?.uid || null;
+      let profile = null;
+      let vocabMap = null;
+      let grammarMap = null;
+      let charMap = null;
+      let bookmarks = [];
+      let studyLogs = new Map();
+      let attempts = [];
+
+      if (uid) {
+        [profile, vocabMap, grammarMap, charMap, bookmarks, studyLogs, attempts] = await Promise.all([
+          store.getOrCreateProfile(uid, req.user.displayName),
+          store.getUserVocabProgressMap(uid),
+          store.getUserGrammarProgressMap(uid),
+          store.getUserCharProgressMap(uid),
+          store.getUserBookmarks(uid),
+          store.getUserStudyLogs(uid),
+          store.getUserQuizAttempts(uid, 6),
+        ]);
+      }
+
+      const byLevel = buildLevelStats(catalog, vocabMap, grammarMap, charMap);
+      const activeStats = byLevel.find((x) => x.level === selectedLevel) || byLevel[2];
+      const l3Stats = byLevel.find((x) => x.level === 3) || byLevel[2];
+
+      const totals = {
+        vocabTotal: catalog.vocabulary.length,
+        vocabLevel: activeStats.vocabTotal,
+        vocabLevelNewIn30: activeStats.vocabNewIn30,
+        vocabLevel3: l3Stats.vocabTotal,
+        vocabNewIn30: activeStats.vocabNewIn30,
+        grammarTotal: catalog.grammar.length,
+        grammarLevel: activeStats.grammarTotal,
+        grammarLevel3: l3Stats.grammarTotal,
+        charsTotal: catalog.characters.length,
+        charsReadLevel: activeStats.charsReadTotal,
+        writingCharsLevel: activeStats.writingCharsTotal,
+        charsTargetLevel: activeStats.charsTarget,
+        writingCharsTotal: catalog.characters.filter((c) => Boolean(c.writing_level)).length,
+        writingCharsLevel3: l3Stats.writingCharsTotal,
+        lessonsTotal: catalog.lessons.length,
+        lessonsLevel: activeStats.lessonsTotal,
+      };
+
+      const levelLessons = catalog.lessons.filter((l) => l.level === selectedLevel);
+
       if (!uid) {
-        const firstLesson = catalog.lessons[0] || null;
+        const firstLesson = levelLessons[0] || catalog.lessons[0] || null;
         return res.json({
           authenticated: false,
+          selectedLevel,
+          byLevel,
           totals,
           progress: {
+            vocabMastered: 0,
+            vocabLearning: 0,
             vocabMasteredL3: 0,
             vocabLearningL3: 0,
             vocabMasteredAll: 0,
+            grammarMastered: 0,
             grammarMasteredL3: 0,
+            grammarMasteredAll: 0,
+            charsMastered: 0,
             charsMasteredL3: 0,
+            charsMasteredAll: 0,
             dueFlashcards: 0,
             bookmarksCount: 0,
             todayActions: 0,
@@ -67,21 +175,9 @@ export function createOverviewRouter(store, { optionalAuth }) {
         });
       }
 
-      const [profile, vocabMap, grammarMap, charMap, bookmarks, studyLogs, attempts] = await Promise.all([
-        store.getOrCreateProfile(uid, req.user.displayName),
-        store.getUserVocabProgressMap(uid),
-        store.getUserGrammarProgressMap(uid),
-        store.getUserCharProgressMap(uid),
-        store.getUserBookmarks(uid),
-        store.getUserStudyLogs(uid),
-        store.getUserQuizAttempts(uid, 6),
-      ]);
-
       const nowIso = new Date().toISOString();
       const today = nowIso.slice(0, 10);
 
-      let vocabMasteredL3 = 0;
-      let vocabLearningL3 = 0;
       let vocabMasteredAll = 0;
       let dueFlashcards = 0;
       const masteredByLesson = new Map();
@@ -89,26 +185,23 @@ export function createOverviewRouter(store, { optionalAuth }) {
       for (const prog of vocabMap.values()) {
         if (prog.status === 'mastered') {
           vocabMasteredAll += 1;
-          if (prog.level === 3) vocabMasteredL3 += 1;
           if (prog.lessonId) {
             masteredByLesson.set(prog.lessonId, (masteredByLesson.get(prog.lessonId) || 0) + 1);
           }
-        } else if (prog.status === 'learning' && prog.level === 3) {
-          vocabLearningL3 += 1;
         }
         if (prog.nextReviewAt && prog.nextReviewAt <= nowIso) {
           dueFlashcards += 1;
         }
       }
 
-      let grammarMasteredL3 = 0;
+      let grammarMasteredAll = 0;
       for (const gp of grammarMap.values()) {
-        if (gp.level === 3 && gp.status === 'mastered') grammarMasteredL3 += 1;
+        if (gp.status === 'mastered') grammarMasteredAll += 1;
       }
 
-      let charsMasteredL3 = 0;
+      let charsMasteredAll = 0;
       for (const cp of charMap.values()) {
-        if (cp.writingLevel === 3 && cp.mastered) charsMasteredL3 += 1;
+        if (cp.mastered) charsMasteredAll += 1;
       }
 
       const todayLog = studyLogs.get(today);
@@ -124,9 +217,9 @@ export function createOverviewRouter(store, { optionalAuth }) {
           : slot;
       });
 
-      let recommended = catalog.lessons[0] || null;
-      let recMastered = 0;
-      for (const l of catalog.lessons) {
+      let recommended = levelLessons[0] || catalog.lessons[0] || null;
+      let recMastered = recommended ? masteredByLesson.get(recommended.id) || 0 : 0;
+      for (const l of levelLessons) {
         const done = masteredByLesson.get(l.id) || 0;
         if (done < l.vocab_count) {
           recommended = l;
@@ -149,13 +242,21 @@ export function createOverviewRouter(store, { optionalAuth }) {
 
       return res.json({
         authenticated: true,
+        selectedLevel,
+        byLevel,
         totals,
         progress: {
-          vocabMasteredL3,
-          vocabLearningL3,
+          vocabMastered: activeStats.vocabMastered,
+          vocabLearning: activeStats.vocabLearning,
+          vocabMasteredL3: l3Stats.vocabMastered,
+          vocabLearningL3: l3Stats.vocabLearning,
           vocabMasteredAll,
-          grammarMasteredL3,
-          charsMasteredL3,
+          grammarMastered: activeStats.grammarMastered,
+          grammarMasteredL3: l3Stats.grammarMastered,
+          grammarMasteredAll,
+          charsMastered: activeStats.charsMastered,
+          charsMasteredL3: l3Stats.charsMastered,
+          charsMasteredAll,
           dueFlashcards,
           bookmarksCount: bookmarks.length,
           todayActions: todayLog?.actionsCount || 0,

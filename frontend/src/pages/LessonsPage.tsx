@@ -4,18 +4,20 @@ import { BookOpen, FileText, PenTool, ArrowRight } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { LessonSummary } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { HSK_LEVELS, HSK_LEVEL_META, useLevel } from '../context/LevelContext';
 
 export function LessonsPage() {
   const { user } = useAuth();
+  const { activeLevel, setActiveLevel, meta } = useLevel();
   const [lessons, setLessons] = useState<LessonSummary[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     setLoading(true);
-    apiRequest<{ lessons: LessonSummary[] }>('/lessons')
+    apiRequest<{ lessons: LessonSummary[] }>(`/lessons?level=${activeLevel}`)
       .then((res) => setLessons(res.lessons))
       .finally(() => setLoading(false));
-  }, [user]);
+  }, [user, activeLevel]);
 
   const units = Array.from(new Set(lessons.map((l) => l.unit)));
 
@@ -23,18 +25,38 @@ export function LessonsPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Lộ trình 20 Bài học HSK 3 (3.0)</h1>
+          <h1>
+            Lộ trình {meta.lessons} Bài học {meta.label} (Chuẩn 3.0)
+          </h1>
           <p className="page-subtitle">
-            Toàn bộ 500 từ vựng mới cấp 3, 81 điểm ngữ pháp và 150 chữ viết tay bắt buộc được chia thành 20 bài học mạch lạc theo chủ đề thực tế.
+            {meta.summary}
           </p>
         </div>
         <Link to="/practice" className="btn btn-secondary">
-          Thi thử tổng hợp HSK 3.0
+          Thi thử tổng hợp {meta.label}
         </Link>
       </div>
 
+      {/* HSK 1–4 Level Switcher */}
+      <div className="chip-row" style={{ marginBottom: 20 }}>
+        {HSK_LEVELS.map((lv) => {
+          const info = HSK_LEVEL_META[lv];
+          return (
+            <button
+              key={lv}
+              id={`lessons-level-${lv}`}
+              type="button"
+              className={`chip ${activeLevel === lv ? 'active' : ''}`}
+              onClick={() => setActiveLevel(lv)}
+            >
+              {info.label} ({info.lessons} bài · {info.vocab.toLocaleString()} từ)
+            </button>
+          );
+        })}
+      </div>
+
       {loading ? (
-        <div className="surface surface-pad text-muted">Đang tải danh sách 20 bài học...</div>
+        <div className="surface surface-pad text-muted">Đang tải danh sách bài học {meta.label}...</div>
       ) : (
         units.map((unitName) => (
           <section key={unitName} className="unit-section">
@@ -47,7 +69,9 @@ export function LessonsPage() {
                   return (
                     <Link key={lesson.id} to={`/lessons/${lesson.slug}`} className="lesson-card" id={`lesson-card-${lesson.id}`}>
                       <div className="lesson-card-top">
-                        <span className="lesson-num">BÀI {String(lesson.order).padStart(2, '0')}</span>
+                        <span className="lesson-num">
+                          HSK {lesson.level} · BÀI {String(lesson.order).padStart(2, '0')}
+                        </span>
                         <span className="lesson-zh">{lesson.titleZh}</span>
                       </div>
 
@@ -66,7 +90,7 @@ export function LessonsPage() {
                           <BookOpen size={13} /> {lesson.grammarCount} ngữ pháp
                         </span>
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                          <PenTool size={13} /> {lesson.writingCharCount} chữ viết
+                          <PenTool size={13} /> {lesson.writingCharCount} {lesson.level === 1 ? 'chữ đọc' : 'chữ viết'}
                         </span>
                       </div>
 

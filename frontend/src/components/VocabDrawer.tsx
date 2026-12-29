@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { AudioButton } from './AudioButton';
 import { ToneText } from './ToneText';
 import { CHANGE_LABELS_VI, TOPIC_LABELS_VI } from '../utils/tones';
+import { formatLessonBadge } from '../context/LevelContext';
 
 interface CharBrief {
   char: string;
@@ -194,9 +195,9 @@ export function VocabDrawer({ word, onClose, onUpdated }: VocabDrawerProps) {
                     <span className="hanzi-display" style={{ fontSize: '1.6rem' }}>
                       {c.char}
                     </span>
-                    {c.writingLevel === 3 && (
-                      <span className="badge badge-primary" title="Chữ bắt buộc viết tay HSK 3">
-                        <PenTool size={10} /> Viết
+                    {c.writingLevel && (
+                      <span className="badge badge-primary" title={`Chữ bắt buộc viết tay HSK ${c.writingLevel}`}>
+                        <PenTool size={10} /> Viết {c.writingLevel}
                       </span>
                     )}
                   </div>
@@ -231,7 +232,7 @@ export function VocabDrawer({ word, onClose, onUpdated }: VocabDrawerProps) {
               style={{ alignSelf: 'flex-start' }}
             >
               <BookOpen size={15} />
-              <span>Xem trong Bài {word.lessonId}</span>
+              <span>Xem trong {formatLessonBadge(word.lessonId, true)}</span>
             </Link>
           )}
         </div>

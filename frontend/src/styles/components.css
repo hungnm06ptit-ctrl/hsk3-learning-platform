@@ -1215,6 +1215,107 @@
 .tone-5 { color: var(--tone-5); }
 
 /* =========================================================
+   HSK 1–4 Global Level Switcher & Overview Level Strip
+   ========================================================= */
+.level-switcher {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  gap: 2px;
+}
+
+.level-pill {
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), box-shadow 140ms var(--ease);
+  white-space: nowrap;
+}
+
+.level-pill:hover {
+  color: var(--ink-primary);
+}
+
+.level-pill.active {
+  background: var(--accent-primary);
+  color: #fffaf5;
+  box-shadow: var(--shadow-sm);
+}
+
+.level-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+.level-card {
+  text-align: left;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 150ms var(--ease);
+  cursor: pointer;
+}
+
+.level-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
+}
+
+.level-card.active {
+  border-color: var(--accent-primary);
+  background: linear-gradient(180deg, var(--bg-surface) 0%, var(--accent-primary-soft) 100%);
+  box-shadow: var(--shadow-md);
+}
+
+.level-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.level-card-title {
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.level-card-sub {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.level-card-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 0.78rem;
+  color: var(--ink-secondary);
+}
+
+.topbar-title-text {
+  font-weight: 600;
+  font-size: 0.92rem;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* =========================================================
    Responsive Breakpoints
    ========================================================= */
 @media (max-width: 1024px) {
@@ -1224,7 +1325,8 @@
     grid-template-columns: 1fr;
   }
 
-  .stats-strip {
+  .stats-strip,
+  .level-cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
@@ -1259,7 +1361,17 @@
   }
 
   .topbar {
-    padding: 0 16px;
+    padding: 0 12px;
+    gap: 8px;
+  }
+
+  .topbar-title-text {
+    display: none;
+  }
+
+  .level-pill {
+    padding: 4px 9px;
+    font-size: 0.75rem;
   }
 
   .page-container {

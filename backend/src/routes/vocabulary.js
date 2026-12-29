@@ -42,13 +42,14 @@ function formatVocab(w, progressMap, bookmarkSet) {
 export function createVocabularyRouter(store, { optionalAuth, requireAuth }) {
   const router = Router();
 
-  router.get('/meta/filters', async (_req, res, next) => {
+  router.get('/meta/filters', async (req, res, next) => {
     try {
       const catalog = await store.getCatalog();
+      const level = String(req.query.level || 'all');
       const topicCount = new Map();
       const posCount = new Map();
       for (const w of catalog.vocabulary) {
-        if (w.level !== 3) continue;
+        if (level !== 'all' && w.level !== Number(level)) continue;
         for (const t of w.topic_tags || []) topicCount.set(t, (topicCount.get(t) || 0) + 1);
         for (const p of w.pos_en || []) posCount.set(p, (posCount.get(p) || 0) + 1);
       }

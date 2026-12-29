@@ -3,12 +3,16 @@ import { Search, CheckCircle2, Bookmark, BookOpen } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { GrammarPoint } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { formatLessonBadge, useLevel, type HskLevel } from '../context/LevelContext';
 import { AudioButton } from '../components/AudioButton';
 import { GrammarModal } from '../components/GrammarModal';
 
+type GrammarLevelFilter = '1' | '2' | '3' | '4' | 'all';
+
 export function GrammarPage() {
   const { user } = useAuth();
-  const [level, setLevel] = useState<'3' | '2' | '1' | 'all'>('3');
+  const { activeLevel, setActiveLevel } = useLevel();
+  const [level, setLevel] = useState<GrammarLevelFilter>(String(activeLevel) as GrammarLevelFilter);
   const [category, setCategory] = useState('');
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('');
@@ -17,6 +21,11 @@ export function GrammarPage() {
   const [items, setItems] = useState<GrammarPoint[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeGrammar, setActiveGrammar] = useState<GrammarPoint | null>(null);
+
+  useEffect(() => {
+    setLevel(String(activeLevel) as GrammarLevelFilter);
+    setCategory('');
+  }, [activeLevel]);
 
   useEffect(() => {
     apiRequest<{ categories: Array<{ category: string; count: number }> }>(`/grammar/meta/categories?level=${level}`)
@@ -45,9 +54,10 @@ export function GrammarPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1>Hệ thống Ngữ pháp HSK 3 (Chuẩn 3.0)</h1>
+          <h1>Hệ thống 286 Ngữ pháp HSK 1–4 (Chuẩn 3.0)</h1>
           <p className="page-subtitle">
-            Trọn bộ <strong>81 điểm ngữ pháp cấp 3 (【三01】–【三81】)</strong> biên soạn từ giáo trình HSK 3.0 kèm công thức, giải thích tiếng Việt, ví dụ có âm thanh và bài tập vận dụng — cộng thêm 127 điểm nền tảng HSK 1–2 để tra cứu lại bất cứ lúc nào.
+            Trọn bộ <strong>48 điểm HSK 1</strong>, <strong>81 điểm HSK 2</strong>, <strong>81 điểm HSK 3</strong> và{' '}
+            <strong>76 điểm HSK 4</strong> biên soạn từ giáo trình chuẩn HSK 3.0 kèm công thức, giải thích tiếng Việt, ví dụ phát âm và 286 bài tập vận dụng.
           </p>
         </div>
       </div>
@@ -56,10 +66,11 @@ export function GrammarPage() {
       <div className="chip-row" style={{ marginBottom: 14 }}>
         {(
           [
-            ['3', 'HSK 3 trọng tâm (81 điểm)'],
-            ['2', 'Ôn nền HSK 2 (79 điểm)'],
-            ['1', 'Ôn nền HSK 1 (48 điểm)'],
-            ['all', 'Toàn bộ HSK 1–3 (208 điểm)'],
+            ['1', 'HSK 1 (48 điểm)'],
+            ['2', 'HSK 2 (81 điểm)'],
+            ['3', 'HSK 3 (81 điểm)'],
+            ['4', 'HSK 4 (76 điểm)'],
+            ['all', 'Toàn bộ HSK 1–4 (286 điểm)'],
           ] as const
         ).map(([val, lbl]) => (
           <button
@@ -70,6 +81,7 @@ export function GrammarPage() {
             onClick={() => {
               setLevel(val);
               setCategory('');
+              if (val !== 'all') setActiveLevel(Number(val) as HskLevel);
             }}
           >
             {lbl}
@@ -86,7 +98,7 @@ export function GrammarPage() {
             className="input"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo mẫu câu (vd: 把, 被, 除了, 越...越, 只有), mã 【三54】 hoặc tiếng Việt..."
+            placeholder="Tìm theo mẫu câu (vd: 把, 被, 除了, 不仅...而且, 既然), mã 【四01】 hoặc tiếng Việt..."
           />
         </div>
         {user && (
@@ -144,7 +156,7 @@ export function GrammarPage() {
                     <span className="badge badge-primary">{g.code}</span>
                     <span className="badge badge-neutral">HSK {g.level}</span>
                     <span className="badge badge-indigo">{g.category}</span>
-                    {g.lessonId && <span className="badge badge-neutral">Bài {g.lessonId}</span>}
+                    {g.lessonId && <span className="badge badge-neutral">{formatLessonBadge(g.lessonId)}</span>}
                     {g.status === 'mastered' && (
                       <span className="badge badge-jade">
                         <CheckCircle2 size={12} /> Đã nắm vững

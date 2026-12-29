@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { RotateCcw, Volume2, CheckCircle2, Sparkles } from 'lucide-react';
 import { apiRequest } from '../api/client';
-import type { FlashcardItem } from '../types';
+import type { FlashcardItem, LessonSummary } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { formatLessonBadge, useLevel, type HskLevel } from '../context/LevelContext';
 import { AudioButton } from '../components/AudioButton';
 import { ToneText } from '../components/ToneText';
 import { speakChinese } from '../utils/speech';
@@ -14,19 +15,31 @@ interface DueResponse {
 }
 
 interface FlashcardStats {
+  level?: string;
   due: number;
   learning: number;
   mastered: number;
+  unseen?: number;
   unseenL3: number;
 }
 
+type FlashcardLevelFilter = '1' | '2' | '3' | '4' | 'all';
+
 export function FlashcardsPage() {
   const { user, openAuthModal } = useAuth();
+  const { activeLevel, setActiveLevel } = useLevel();
   const [searchParams] = useSearchParams();
 
   const initialLesson = searchParams.get('lesson') || '';
-  const [level, setLevel] = useState<'3' | 'all' | '2' | '1'>('3');
+  const initialLevelParam = searchParams.get('level');
+  const [level, setLevel] = useState<FlashcardLevelFilter>(() => {
+    if (initialLevelParam && ['1', '2', '3', '4', 'all'].includes(initialLevelParam)) {
+      return initialLevelParam as FlashcardLevelFilter;
+    }
+    return String(activeLevel) as FlashcardLevelFilter;
+  });
   const [lessonId, setLessonId] = useState(initialLesson);
+  const [lessonsList, setLessonsList] = useState<LessonSummary[]>([]);
   const [deckMode, setDeckMode] = useState<'mixed' | 'due' | 'new' | 'bookmarked'>('mixed');
 
   const [showPinyinFront, setShowPinyinFront] = useState(false);
@@ -45,6 +58,20 @@ export function FlashcardsPage() {
     again: 0,
   });
 
+  useEffect(() => {
+    if (!searchParams.get('lesson')) {
+      setLevel(String(activeLevel) as FlashcardLevelFilter);
+      setLessonId('');
+    }
+  }, [activeLevel, searchParams]);
+
+  useEffect(() => {
+    const query = level === 'all' ? '/lessons' : `/lessons?level=${level}`;
+    apiRequest<{ lessons: LessonSummary[] }>(query)
+      .then((res) => setLessonsList(res.lessons))
+      .catch(() => setLessonsList([]));
+  }, [level]);
+
   const loadDeck = useCallback(async () => {
     setLoading(true);
     setIndex(0);
@@ -56,7 +83,7 @@ export function FlashcardsPage() {
       if (lessonId) params.set('lessonId', lessonId);
       const [deckRes, statsRes] = await Promise.all([
         apiRequest<DueResponse>(`/flashcards/due?${params.toString()}`),
-        apiRequest<FlashcardStats>('/flashcards/stats'),
+        apiRequest<FlashcardStats>(`/flashcards/stats?level=${level}`),
       ]);
       setCards(deckRes.cards);
       setStats(statsRes);
@@ -138,7 +165,7 @@ export function FlashcardsPage() {
         <div>
           <h1>Flashcard SRS (Thuật toán SM-2)</h1>
           <p className="page-subtitle">
-            Ôn tập ngắt quãng thông minh giúp ghi nhớ lâu toàn bộ từ vựng HSK 3.0. Phím tắt: <span className="mono">Space</span> lật thẻ,{' '}
+            Ôn tập ngắt quãng thông minh cho trọn bộ 2.000 từ HSK 1–4. Phím tắt: <span className="mono">Space</span> lật thẻ,{' '}
             <span className="mono">1–4</span> đánh giá, <span className="mono">R</span> nghe phát âm.
           </p>
         </div>
@@ -157,30 +184,35 @@ export function FlashcardsPage() {
           <select
             id="fc-level-select"
             className="select"
-            style={{ width: 'auto', minWidth: 165 }}
-            value={lessonId ? '' : level}
+            style={{ width: 'auto', minWidth: 185 }}
+            value={level}
             onChange={(e) => {
+              const nextLv = e.target.value as FlashcardLevelFilter;
               setLessonId('');
-              setLevel(e.target.value as '3' | 'all' | '2' | '1');
+              setLevel(nextLv);
+              if (nextLv !== 'all') setActiveLevel(Number(nextLv) as HskLevel);
             }}
           >
-            <option value="3">HSK 3 trọng tâm (500 từ)</option>
-            <option value="all">Tất cả HSK 1–3 (1.000 từ)</option>
-            <option value="2">Ôn nền HSK 2 (200 từ)</option>
-            <option value="1">Ôn nền HSK 1 (300 từ)</option>
+            <option value="1">HSK 1 (300 từ)</option>
+            <option value="2">HSK 2 (200 từ)</option>
+            <option value="3">HSK 3 (500 từ)</option>
+            <option value="4">HSK 4 (1.000 từ)</option>
+            <option value="all">Tất cả HSK 1–4 (2.000 từ)</option>
           </select>
 
           <select
             id="fc-lesson-select"
             className="select"
-            style={{ width: 'auto', minWidth: 155 }}
+            style={{ width: 'auto', minWidth: 210, maxWidth: 320 }}
             value={lessonId}
             onChange={(e) => setLessonId(e.target.value)}
           >
-            <option value="">Tất cả 20 bài</option>
-            {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={String(n)}>
-                Chỉ học Bài {n}
+            <option value="">
+              {level === 'all' ? 'Tất cả 67 bài HSK 1–4' : `Tất cả ${lessonsList.length} bài HSK ${level}`}
+            </option>
+            {lessonsList.map((l) => (
+              <option key={l.id} value={String(l.id)}>
+                {level === 'all' ? `HSK ${l.level} · ` : ''}Bài {l.order}: {l.title}
               </option>
             ))}
           </select>
@@ -310,7 +342,7 @@ export function FlashcardsPage() {
                 <div style={{ display: 'flex', gap: 6 }}>
                   <span className="badge badge-indigo">HSK {currentCard.level}</span>
                   {currentCard.pos && <span className="badge badge-neutral">{currentCard.pos}</span>}
-                  {currentCard.lessonId && <span className="badge badge-neutral">Bài {currentCard.lessonId}</span>}
+                  {currentCard.lessonId && <span className="badge badge-neutral">{formatLessonBadge(currentCard.lessonId)}</span>}
                 </div>
                 <AudioButton text={currentCard.hanzi} />
               </div>

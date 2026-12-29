@@ -13,8 +13,9 @@ import {
   Award,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
-import type { QuizQuestion } from '../types';
+import type { LessonSummary, QuizQuestion } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { formatLessonBadge, HSK_LEVEL_META, useLevel, type HskLevel } from '../context/LevelContext';
 import { AudioButton } from '../components/AudioButton';
 import { ToneText } from '../components/ToneText';
 
@@ -50,7 +51,7 @@ interface GradedResult {
 }
 
 interface AttemptHistory {
-  id: number;
+  id: string;
   mode: string;
   level: number;
   lessonId: number | null;
@@ -61,58 +62,75 @@ interface AttemptHistory {
   createdAt: string;
 }
 
-const PRACTICE_MODES = [
-  {
-    id: 'mock_exam',
-    title: 'Đề thi thử chuẩn HSK 3.0',
-    desc: '30 câu mô phỏng đầy đủ 4 kỹ năng: Nghe hiểu (8), Điền từ Cloze (8), Ngữ pháp (8) và Sắp xếp câu (6). Giới hạn 25 phút.',
-    badge: 'Đề tổng hợp · 30 câu',
-    icon: Award,
-    primary: true,
-  },
-  {
-    id: 'vocab',
-    title: 'Trắc nghiệm Từ vựng',
-    desc: 'Kiểm tra hai chiều Chữ Hán ↔ Nghĩa tiếng Việt kèm phát âm chuẩn Bắc Kinh.',
-    badge: '10 câu',
-    icon: FileText,
-  },
-  {
-    id: 'cloze',
-    title: 'Đọc hiểu · Điền từ Cloze',
-    desc: 'Đọc câu ngữ cảnh chuẩn giáo trình 2025/2026 và chọn từ chính xác điền vào chỗ trống.',
-    badge: '10 câu',
-    icon: BookOpen,
-  },
-  {
-    id: 'listening',
-    title: 'Luyện Nghe hiểu HSK 3',
-    desc: 'Nghe từ đơn hoặc câu thoại tiếng Trung (có chế độ đọc chậm 0.72x) và chọn đáp án đúng.',
-    badge: '10 câu',
-    icon: Headphones,
-  },
-  {
-    id: 'grammar',
-    title: 'Trắc nghiệm Ngữ pháp 3.0',
-    desc: 'Ôn tập trọng tâm 81 điểm ngữ pháp HSK 3: câu chữ 把/被, bổ ngữ xu hướng, câu phức liên từ.',
-    badge: '10 câu',
-    icon: ClipboardCheck,
-  },
-  {
-    id: 'reorder',
-    title: 'Viết · Sắp xếp câu',
-    desc: 'Ghép các cụm từ bị xáo trộn thành câu tiếng Trung hoàn chỉnh đúng trật tự ngữ pháp.',
-    badge: '10 câu',
-    icon: Shuffle,
-  },
-];
+function getPracticeModes(level: HskLevel) {
+  const meta = HSK_LEVEL_META[level];
+  return [
+    {
+      id: 'mock_exam',
+      title: `Đề thi thử chuẩn ${meta.label} (3.0)`,
+      desc: `30 câu mô phỏng đầy đủ 4 kỹ năng: Nghe hiểu (8), Điền từ Cloze (8), Ngữ pháp ${meta.label} (8) và Sắp xếp câu (6). Giới hạn ${meta.mockMinutes} phút.`,
+      badge: `Đề tổng hợp · 30 câu`,
+      icon: Award,
+      primary: true,
+    },
+    {
+      id: 'vocab',
+      title: `Trắc nghiệm Từ vựng ${meta.label}`,
+      desc: `Kiểm tra hai chiều Chữ Hán ↔ Nghĩa tiếng Việt trong kho ${meta.vocab.toLocaleString()} từ ${meta.label} kèm phát âm chuẩn.`,
+      badge: '10+ câu',
+      icon: FileText,
+    },
+    {
+      id: 'cloze',
+      title: 'Đọc hiểu · Điền từ Cloze',
+      desc: 'Đọc câu ngữ cảnh chuẩn giáo trình 2025/2026 và chọn từ chính xác điền vào chỗ trống.',
+      badge: '10+ câu',
+      icon: BookOpen,
+    },
+    {
+      id: 'listening',
+      title: `Luyện Nghe hiểu ${meta.label}`,
+      desc: 'Nghe từ đơn hoặc câu thoại tiếng Trung (có chế độ đọc chậm 0.72x) và chọn đáp án đúng.',
+      badge: '10+ câu',
+      icon: Headphones,
+    },
+    {
+      id: 'grammar',
+      title: `Trắc nghiệm Ngữ pháp ${meta.label}`,
+      desc: `Ôn tập trọng tâm trọn bộ ${meta.grammar} chủ điểm ngữ pháp ${meta.label} chuẩn HSK 3.0 kèm giải thích chi tiết.`,
+      badge: '10+ câu',
+      icon: ClipboardCheck,
+    },
+    {
+      id: 'reorder',
+      title: 'Viết · Sắp xếp câu',
+      desc: 'Ghép các cụm từ bị xáo trộn thành câu tiếng Trung hoàn chỉnh đúng trật tự ngữ pháp.',
+      badge: '10+ câu',
+      icon: Shuffle,
+    },
+  ];
+}
+
+const MODE_LABELS: Record<string, string> = {
+  mock_exam: 'Đề thi thử HSK 3.0',
+  vocab: 'Trắc nghiệm Từ vựng',
+  cloze: 'Điền từ Cloze',
+  listening: 'Luyện Nghe hiểu',
+  grammar: 'Trắc nghiệm Ngữ pháp',
+  reorder: 'Viết · Sắp xếp câu',
+};
 
 export function PracticePage() {
   const { user } = useAuth();
+  const { activeLevel, setActiveLevel } = useLevel();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [level, setLevel] = useState<number>(3);
+  const qLevelParam = Number(searchParams.get('level'));
+  const [level, setLevel] = useState<HskLevel>(() =>
+    [1, 2, 3, 4].includes(qLevelParam) ? (qLevelParam as HskLevel) : activeLevel
+  );
   const [lessonId, setLessonId] = useState<string>(searchParams.get('lesson') || '');
+  const [lessonsList, setLessonsList] = useState<LessonSummary[]>([]);
   const [questionCount, setQuestionCount] = useState<number>(10);
 
   const [session, setSession] = useState<QuizSession | null>(null);
@@ -125,6 +143,19 @@ export function PracticePage() {
   const [result, setResult] = useState<GradedResult | null>(null);
   const [history, setHistory] = useState<AttemptHistory[]>([]);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!searchParams.get('mode') && !session) {
+      setLevel(activeLevel);
+      setLessonId('');
+    }
+  }, [activeLevel, searchParams, session]);
+
+  useEffect(() => {
+    apiRequest<{ lessons: LessonSummary[] }>(`/lessons?level=${level}`)
+      .then((res) => setLessonsList(res.lessons))
+      .catch(() => setLessonsList([]));
+  }, [level]);
 
   const loadHistory = useCallback(() => {
     if (!user) {
@@ -141,7 +172,7 @@ export function PracticePage() {
   }, [loadHistory]);
 
   const startQuiz = useCallback(
-    async (mode: string, customLesson?: string) => {
+    async (mode: string, customLesson?: string, customLevel?: HskLevel) => {
       setLoading(true);
       setResult(null);
       setAnswers({});
@@ -150,11 +181,12 @@ export function PracticePage() {
       setElapsedSeconds(0);
       try {
         const lid = customLesson !== undefined ? customLesson : lessonId;
+        const lv = customLevel !== undefined ? customLevel : level;
         const data = await apiRequest<QuizSession>('/quiz/generate', {
           method: 'POST',
           body: {
             mode,
-            level,
+            level: lv,
             lessonId: lid ? Number(lid) : null,
             count: mode === 'mock_exam' ? 30 : questionCount,
           },
@@ -168,16 +200,19 @@ export function PracticePage() {
     [level, lessonId, questionCount]
   );
 
-  // Auto-launch if navigated from LessonDetailPage with ?mode=lesson_test&lesson=X
+  // Auto-launch if navigated from LessonDetailPage with ?mode=lesson_test&level=X&lesson=Y
   useEffect(() => {
     const qMode = searchParams.get('mode');
     const qLesson = searchParams.get('lesson') || '';
+    const qLv = Number(searchParams.get('level'));
     if (qMode && !session && !result) {
+      const targetLv = ([1, 2, 3, 4].includes(qLv) ? qLv : activeLevel) as HskLevel;
+      setLevel(targetLv);
       setLessonId(qLesson);
-      startQuiz(qMode, qLesson);
+      startQuiz(qMode, qLesson, targetLv);
       setSearchParams({}, { replace: true });
     }
-  }, [searchParams, session, result, startQuiz, setSearchParams]);
+  }, [searchParams, session, result, startQuiz, setSearchParams, activeLevel]);
 
   const handleSubmit = useCallback(async () => {
     if (!session) return;
@@ -607,13 +642,15 @@ export function PracticePage() {
   // =========================================================
   // View 3: Practice & Mock Exam Hub
   // =========================================================
+  const practiceModes = getPracticeModes(level);
+
   return (
     <div>
       <div className="page-header">
         <div>
-          <h1>Luyện tập & Thi thử HSK 3 (Chuẩn 3.0)</h1>
+          <h1>Luyện tập & Thi thử HSK {level} (Chuẩn 3.0)</h1>
           <p className="page-subtitle">
-            Chọn kỹ năng muốn rèn luyện hoặc làm đề thi thử tổng hợp 30 câu tính giờ gồm Nghe hiểu, Điền từ, Ngữ pháp và Viết sắp xếp câu.
+            Chọn cấp độ HSK 1–4, kỹ năng muốn rèn luyện hoặc làm đề thi thử tổng hợp 30 câu tính giờ gồm Nghe hiểu, Điền từ, Ngữ pháp và Viết sắp xếp câu.
           </p>
         </div>
       </div>
@@ -625,29 +662,32 @@ export function PracticePage() {
           <select
             id="practice-level-select"
             className="select"
-            style={{ width: 'auto', minWidth: 150 }}
+            style={{ width: 'auto', minWidth: 160 }}
             value={level}
             onChange={(e) => {
-              setLevel(Number(e.target.value));
+              const nextLv = Number(e.target.value) as HskLevel;
+              setLevel(nextLv);
               setLessonId('');
+              setActiveLevel(nextLv);
             }}
           >
-            <option value={3}>HSK 3 (3.0)</option>
-            <option value={2}>Ôn nền HSK 2</option>
-            <option value={1}>Ôn nền HSK 1</option>
+            <option value={1}>HSK 1 (300 từ · 48 NP)</option>
+            <option value={2}>HSK 2 (200 từ · 81 NP)</option>
+            <option value={3}>HSK 3 (500 từ · 81 NP)</option>
+            <option value={4}>HSK 4 (1.000 từ · 76 NP)</option>
           </select>
 
           <select
             id="practice-lesson-select"
             className="select"
-            style={{ width: 'auto', minWidth: 165 }}
+            style={{ width: 'auto', minWidth: 210, maxWidth: 320 }}
             value={lessonId}
             onChange={(e) => setLessonId(e.target.value)}
           >
-            <option value="">Toàn bộ 20 bài HSK 3</option>
-            {Array.from({ length: 20 }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={String(n)}>
-                Chỉ phạm vi Bài {n}
+            <option value="">Toàn bộ {lessonsList.length} bài HSK {level}</option>
+            {lessonsList.map((l) => (
+              <option key={l.id} value={String(l.id)}>
+                Bài {l.order}: {l.title}
               </option>
             ))}
           </select>
@@ -667,7 +707,7 @@ export function PracticePage() {
       </div>
 
       <div className="practice-modes-grid">
-        {PRACTICE_MODES.map((m) => {
+        {practiceModes.map((m) => {
           const Icon = m.icon;
           return (
             <article key={m.id} className="mode-card">
@@ -702,6 +742,7 @@ export function PracticePage() {
             <table className="vocab-table">
               <thead>
                 <tr>
+                  <th>Cấp độ</th>
                   <th>Dạng đề</th>
                   <th>Kết quả</th>
                   <th>Điểm số</th>
@@ -712,9 +753,13 @@ export function PracticePage() {
               <tbody>
                 {history.map((h) => (
                   <tr key={h.id} style={{ cursor: 'default' }}>
+                    <td>
+                      <span className="badge badge-indigo">HSK {h.level}</span>
+                    </td>
                     <td style={{ fontWeight: 600 }}>
-                      {PRACTICE_MODES.find((m) => m.id === h.mode)?.title ||
-                        (h.mode === 'lesson_test' ? `Kiểm tra Bài ${h.lessonId}` : h.mode)}
+                      {h.mode === 'lesson_test'
+                        ? `Kiểm tra ${formatLessonBadge(h.lessonId)}`
+                        : MODE_LABELS[h.mode] || h.mode}
                     </td>
                     <td className="mono">{h.correctCount}/{h.totalQuestions} câu</td>
                     <td>

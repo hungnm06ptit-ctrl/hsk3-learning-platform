@@ -72,12 +72,12 @@ export function createCharactersRouter(store, { optionalAuth, requireAuth }) {
           }
           return true;
         })
-        .sort(
-          (a, b) =>
-            (b.writing_level || 0) - (a.writing_level || 0) ||
-            b.char_level - a.char_level ||
-            a.stroke_count - b.stroke_count ||
-            a.char.localeCompare(b.char)
+        .sort((a, b) =>
+          writingOnly === 'true'
+            ? (a.writing_level || 99) - (b.writing_level || 99) ||
+              a.stroke_count - b.stroke_count ||
+              a.char.localeCompare(b.char)
+            : a.char_level - b.char_level || a.stroke_count - b.stroke_count || a.char.localeCompare(b.char)
         );
 
       const formatted = filtered.map((c) => formatChar(c, progMap, bookmarkSet));
