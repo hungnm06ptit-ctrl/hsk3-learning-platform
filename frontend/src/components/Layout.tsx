@@ -15,6 +15,7 @@ import {
   LogOut,
   LogIn,
   Flame,
+  GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
@@ -23,6 +24,7 @@ import { AuthModal } from './AuthModal';
 
 const NAV_ITEMS = [
   { group: 'Học tập', to: '/', label: 'Tổng quan', icon: Compass, end: true },
+  { group: 'Học tập', to: '/guide', label: 'Hướng dẫn học', icon: GraduationCap, badge: '1–4' },
   { group: 'Học tập', to: '/lessons', label: 'Lộ trình & Bài khóa', icon: BookOpen, badge: '67' },
   { group: 'Kho kiến thức', to: '/vocabulary', label: 'Từ vựng HSK 1–4', icon: FileText, badge: '2000' },
   { group: 'Kho kiến thức', to: '/grammar', label: 'Ngữ pháp HSK 1–4', icon: BookOpen, badge: '286' },
@@ -42,6 +44,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const routeTitles: Record<string, string> = {
     '/': `Tổng quan lộ trình HSK ${activeLevel} (3.0)`,
+    '/guide': `Hướng dẫn cách học & Lộ trình HSK ${activeLevel}`,
     '/lessons': `Lộ trình & Bài khóa HSK ${activeLevel} (3.0)`,
     '/vocabulary': 'Kho 2.000 Từ vựng HSK 1–4 (3.0)',
     '/grammar': 'Hệ thống 286 Ngữ pháp HSK 1–4',

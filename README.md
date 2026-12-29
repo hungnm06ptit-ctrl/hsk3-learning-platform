@@ -4,6 +4,8 @@
 
 ## Tính năng nổi bật
 
+- **Hướng dẫn cách học & Lộ trình chi tiết HSK 1–4 (`/guide`)**:
+  - Cẩm nang tự học từng bước từ con số 0 (Pinyin, 4 thanh điệu, 3 quy tắc biến điệu, 7 quy tắc nét & 14 bộ thủ vàng), quy trình 5 bước học chuẩn trên mỗi bài, bộ tính tiến độ tự động theo quỹ thời gian hằng ngày (`30 / 60 / 90 / 120` phút/ngày), lộ trình 4 giai đoạn riêng từng cấp **HSK 1–4**, chiến thuật từng kỹ năng (Nghe/Đọc/Viết/Nói), lỗi sai người Việt hay mắc, checklist sẵn sàng thi lưu cục bộ và kế hoạch nước rút 4 tuần.
 - **Lộ trình 67 Bài học theo chủ đề (HSK 1–4)**:
   - **HSK 1**: 12 bài (`300` từ vựng, `48` ngữ pháp, `246` chữ Hán nhận đọc)
   - **HSK 2**: 10 bài (`200` từ vựng, `81` ngữ pháp, `100` chữ Hán viết tay)

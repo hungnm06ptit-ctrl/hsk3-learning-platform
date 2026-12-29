@@ -9,6 +9,7 @@ import {
   Flame,
   Sparkles,
   CheckCircle2,
+  GraduationCap,
 } from 'lucide-react';
 import { apiRequest } from '../api/client';
 import type { OverviewData } from '../types';
@@ -85,6 +86,10 @@ export function OverviewPage() {
               <span>
                 Ôn Flashcard SRS {progress.dueFlashcards > 0 ? `(${progress.dueFlashcards} thẻ đến hạn)` : ''}
               </span>
+            </Link>
+            <Link id="hero-guide-btn" to="/guide" className="btn btn-ghost">
+              <GraduationCap size={16} />
+              <span>Hướng dẫn cách học</span>
             </Link>
             {!user && (
               <button

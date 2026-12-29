@@ -13,6 +13,7 @@ import { FlashcardsPage } from './pages/FlashcardsPage';
 import { PracticePage } from './pages/PracticePage';
 import { ExamsPage } from './pages/ExamsPage';
 import { NotebookPage } from './pages/NotebookPage';
+import { GuidePage } from './pages/GuidePage';
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
             <Layout>
               <Routes>
                 <Route path="/" element={<OverviewPage />} />
+                <Route path="/guide" element={<GuidePage />} />
                 <Route path="/lessons" element={<LessonsPage />} />
                 <Route path="/lessons/:slug" element={<LessonDetailPage />} />
                 <Route path="/vocabulary" element={<VocabularyPage />} />
