@@ -48,6 +48,7 @@ export interface VocabItem {
   en: string;
   exampleZh: string;
   examplePinyin: string;
+  exampleVi?: string;
   exampleEn: string;
   exampleCloze: string;
   hsk2Level: number | null;
@@ -137,6 +138,7 @@ export interface FlashcardItem {
   en: string;
   exampleZh: string;
   examplePinyin: string;
+  exampleVi?: string;
   exampleEn: string;
   exampleCloze: string;
   tonePattern: string;

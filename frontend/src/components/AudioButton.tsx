@@ -6,7 +6,7 @@ interface AudioButtonProps {
   text: string;
   rate?: number;
   label?: string;
-  size?: 'sm' | 'md';
+  size?: 'xs' | 'sm' | 'md';
   id?: string;
 }
 
@@ -26,7 +26,7 @@ export function AudioButton({ text, rate = 0.92, label, size = 'sm', id }: Audio
       <button
         id={id}
         type="button"
-        className={`btn btn-secondary ${size === 'sm' ? 'btn-sm' : ''}`}
+        className={`btn btn-secondary ${size === 'sm' || size === 'xs' ? 'btn-sm' : ''}`}
         onClick={handleSpeak}
         title={`Nghe phát âm: ${text}`}
       >
@@ -40,12 +40,12 @@ export function AudioButton({ text, rate = 0.92, label, size = 'sm', id }: Audio
     <button
       id={id}
       type="button"
-      className={`btn-icon ${playing ? 'active' : ''}`}
+      className={`btn-icon ${size === 'xs' ? 'btn-icon-xs' : ''} ${playing ? 'active' : ''}`}
       onClick={handleSpeak}
       aria-label={`Nghe phát âm ${text}`}
       title={`Nghe phát âm: ${text}`}
     >
-      <Volume2 size={16} />
+      <Volume2 size={size === 'xs' ? 13 : 16} />
     </button>
   );
 }

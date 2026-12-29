@@ -358,7 +358,7 @@ export function FlashcardsPage() {
                       {currentCard.exampleCloze}
                     </div>
                     <div className="text-subtle" style={{ fontSize: '0.9rem', marginTop: 10 }}>
-                      {currentCard.exampleEn}
+                      {currentCard.exampleVi || currentCard.exampleEn}
                     </div>
                   </>
                 ) : (
@@ -388,12 +388,19 @@ export function FlashcardsPage() {
                           <div className="hanzi" style={{ fontSize: '1.02rem', fontWeight: 500 }}>
                             {currentCard.exampleZh}
                           </div>
-                          <div className="text-muted" style={{ fontSize: '0.83rem' }}>
-                            {currentCard.examplePinyin}
-                          </div>
-                          <div className="text-subtle" style={{ fontSize: '0.81rem' }}>
-                            {currentCard.exampleEn}
-                          </div>
+                          {currentCard.examplePinyin && (
+                            <ToneText pinyin={currentCard.examplePinyin} className="vocab-example-py" />
+                          )}
+                          {(currentCard.exampleVi || currentCard.exampleEn) && (
+                            <div style={{ fontSize: '0.86rem', color: 'var(--ink-primary)', marginTop: 2 }}>
+                              {currentCard.exampleVi || currentCard.exampleEn}
+                            </div>
+                          )}
+                          {currentCard.exampleVi && currentCard.exampleEn && (
+                            <div className="text-subtle" style={{ fontSize: '0.78rem', marginTop: 1 }}>
+                              {currentCard.exampleEn}
+                            </div>
+                          )}
                         </div>
                         <AudioButton text={currentCard.exampleZh} />
                       </div>

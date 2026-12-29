@@ -10,7 +10,7 @@ function loadSeedJson(filename) {
   return JSON.parse(fs.readFileSync(fullPath, 'utf8'));
 }
 
-const CATALOG_VERSION = '3.0-2026-hsk1-4-v2';
+const CATALOG_VERSION = '3.0-2026-hsk1-4-v3';
 
 export class FirestoreStore {
   constructor(firestore, adminAuth) {

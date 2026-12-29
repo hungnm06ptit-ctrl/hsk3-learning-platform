@@ -781,6 +781,65 @@
   overflow: hidden;
 }
 
+.btn-icon-xs {
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+}
+
+.vocab-card-example {
+  margin-top: 4px;
+  padding: 9px 11px;
+  border-radius: var(--radius-md);
+  background: var(--bg-canvas);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.vocab-example-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.vocab-example-zh {
+  font-size: 0.88rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--ink-primary);
+}
+
+.vocab-example-py {
+  font-size: 0.8rem;
+  line-height: 1.42;
+  display: block;
+}
+
+.vocab-example-vi {
+  font-size: 0.81rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.vocab-table-example {
+  margin-top: 4px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.vocab-table-example-py {
+  font-size: 0.78rem;
+}
+
+.vocab-table-example-vi {
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
 .vocab-table-wrap {
   overflow-x: auto;
   background: var(--bg-surface);

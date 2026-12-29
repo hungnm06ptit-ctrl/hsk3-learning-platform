@@ -18,6 +18,7 @@ function formatVocab(w, progressMap, bookmarkSet) {
     en: w.en,
     exampleZh: w.example_zh,
     examplePinyin: w.example_pinyin,
+    exampleVi: w.example_vi || '',
     exampleEn: w.example_en,
     exampleCloze: w.example_cloze,
     hsk2Level: w.hsk2_level,

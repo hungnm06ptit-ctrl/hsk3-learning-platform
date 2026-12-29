@@ -16,6 +16,7 @@ function mapCard(w, prog) {
     en: w.en,
     exampleZh: w.example_zh,
     examplePinyin: w.example_pinyin,
+    exampleVi: w.example_vi || '',
     exampleEn: w.example_en,
     exampleCloze: w.example_cloze,
     tonePattern: w.tone_pattern,

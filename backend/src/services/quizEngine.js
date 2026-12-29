@@ -60,7 +60,7 @@ function buildVocabQuestion(word, pool, idx) {
     audioText: word.hanzi,
     options,
     answer: word.vi,
-    explanation: `${word.hanzi} (${word.pinyin}) = ${word.vi}. Ví dụ: ${word.example_zh} (${word.example_en})`,
+    explanation: `${word.hanzi} (${word.pinyin}) = ${word.vi}. Ví dụ: ${word.example_zh} (${word.example_vi || word.example_en})`,
   };
 }
 
@@ -73,17 +73,18 @@ function buildClozeQuestion(word, pool, idx) {
     label: w.hanzi,
     sublabel: w.pinyin,
   }));
+  const exMeaning = word.example_vi || word.example_en;
   return {
     qid: `c-${word.id}-${idx}`,
     type: 'cloze',
     section: 'Đọc hiểu · Điền từ',
     vocabId: word.id,
     prompt: word.example_cloze || word.example_zh.replace(word.hanzi, '＿＿'),
-    promptSub: word.example_en ? `Ngữ cảnh: ${word.example_en}` : 'Chọn từ thích hợp nhất điền vào chỗ trống',
+    promptSub: exMeaning ? `Ngữ cảnh: ${exMeaning}` : 'Chọn từ thích hợp nhất điền vào chỗ trống',
     audioText: word.example_zh,
     options,
     answer: word.hanzi,
-    explanation: `Câu hoàn chỉnh: ${word.example_zh} (${word.example_pinyin}). Từ cần điền: ${word.hanzi} — ${word.vi}.`,
+    explanation: `Câu hoàn chỉnh: ${word.example_zh} (${word.example_pinyin})${exMeaning ? ` — ${exMeaning}` : ''}. Từ cần điền: ${word.hanzi} — ${word.vi}.`,
   };
 }
 
@@ -95,6 +96,7 @@ function buildListeningQuestion(word, pool, idx) {
     label: `${w.hanzi} (${w.pinyin})`,
     sublabel: w.vi,
   }));
+  const exMeaning = word.example_vi || word.example_en;
   return {
     qid: `l-${word.id}-${idx}`,
     type: 'listening',
@@ -109,7 +111,7 @@ function buildListeningQuestion(word, pool, idx) {
     options,
     answer: word.hanzi,
     explanation: useSentence
-      ? `Nội dung nghe: ${word.example_zh} (${word.example_pinyin}) — Từ khóa: ${word.hanzi}: ${word.vi}.`
+      ? `Nội dung nghe: ${word.example_zh} (${word.example_pinyin})${exMeaning ? ` — ${exMeaning}` : ''}. Từ khóa: ${word.hanzi}: ${word.vi}.`
       : `Từ vừa đọc: ${word.hanzi} (${word.pinyin}) — ${word.vi}.`,
   };
 }
@@ -191,18 +193,19 @@ function buildReorderQuestion(word, idx) {
     shuffled = [...chunks.slice(1), chunks[0]];
   }
 
+  const exMeaning = word.example_vi || word.example_en;
   return {
     qid: `r-${word.id}-${idx}`,
     type: 'reorder',
     section: 'Viết · Sắp xếp câu',
     vocabId: word.id,
     prompt: 'Sắp xếp các mảnh từ sau thành câu tiếng Trung hoàn chỉnh đúng ngữ pháp:',
-    promptSub: word.example_en ? `Nghĩa tham khảo: ${word.example_en}` : `Từ khóa bài học: ${word.hanzi} (${word.vi})`,
+    promptSub: exMeaning ? `Nghĩa tham khảo: ${exMeaning}` : `Từ khóa bài học: ${word.hanzi} (${word.vi})`,
     tokens: shuffled,
     answer: chunks.join(''),
     answerChunks: chunks,
     audioText: word.example_zh,
-    explanation: `Câu đúng: ${word.example_zh} (${word.example_pinyin}) — ${word.example_en}`,
+    explanation: `Câu đúng: ${word.example_zh} (${word.example_pinyin}) — ${exMeaning}`,
   };
 }
 

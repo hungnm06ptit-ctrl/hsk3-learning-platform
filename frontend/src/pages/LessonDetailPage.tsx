@@ -263,8 +263,17 @@ export function LessonDetailPage() {
                 <div className="vocab-vi">{w.vi}</div>
 
                 {w.exampleZh && (
-                  <div className="text-muted hanzi" style={{ fontSize: '0.82rem', marginTop: 2 }}>
-                    {w.exampleZh}
+                  <div className="vocab-card-example">
+                    <div className="vocab-example-row">
+                      <span className="vocab-example-zh hanzi">{w.exampleZh}</span>
+                      <AudioButton text={w.exampleZh} size="xs" />
+                    </div>
+                    {w.examplePinyin && (
+                      <ToneText pinyin={w.examplePinyin} className="vocab-example-py" />
+                    )}
+                    {(w.exampleVi || w.exampleEn) && (
+                      <div className="vocab-example-vi">{w.exampleVi || w.exampleEn}</div>
+                    )}
                   </div>
                 )}
 

@@ -253,6 +253,21 @@ export function VocabularyPage() {
 
                 <div className="vocab-vi">{w.vi}</div>
 
+                {w.exampleZh && (
+                  <div className="vocab-card-example">
+                    <div className="vocab-example-row">
+                      <span className="vocab-example-zh hanzi">{w.exampleZh}</span>
+                      <AudioButton text={w.exampleZh} size="xs" />
+                    </div>
+                    {w.examplePinyin && (
+                      <ToneText pinyin={w.examplePinyin} className="vocab-example-py" />
+                    )}
+                    {(w.exampleVi || w.exampleEn) && (
+                      <div className="vocab-example-vi">{w.exampleVi || w.exampleEn}</div>
+                    )}
+                  </div>
+                )}
+
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 'auto', paddingTop: 6 }}>
                   <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                     <span className="badge badge-neutral">HSK {w.level}</span>
@@ -279,7 +294,7 @@ export function VocabularyPage() {
                 <th>Chữ Hán</th>
                 <th>Pinyin</th>
                 <th>Từ loại</th>
-                <th>Nghĩa tiếng Việt</th>
+                <th>Nghĩa &amp; Câu ví dụ</th>
                 <th>Cấp / Nguồn</th>
                 <th>Nghe</th>
               </tr>
@@ -299,7 +314,22 @@ export function VocabularyPage() {
                     <td>
                       <span className="badge badge-neutral">{w.pos || '—'}</span>
                     </td>
-                    <td>{w.vi}</td>
+                    <td>
+                      <div style={{ fontWeight: 500 }}>{w.vi}</div>
+                      {w.exampleZh && (
+                        <div className="vocab-table-example">
+                          <span className="hanzi">{w.exampleZh}</span>
+                          {w.examplePinyin && (
+                            <span className="vocab-table-example-py">
+                              {' '}· <ToneText pinyin={w.examplePinyin} />
+                            </span>
+                          )}
+                          {(w.exampleVi || w.exampleEn) && (
+                            <div className="vocab-table-example-vi">{w.exampleVi || w.exampleEn}</div>
+                          )}
+                        </div>
+                      )}
+                    </td>
                     <td>
                       <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap' }}>
                         <span className="badge badge-indigo">HSK {w.level}</span>

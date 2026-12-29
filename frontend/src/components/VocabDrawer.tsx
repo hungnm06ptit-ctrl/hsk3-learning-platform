@@ -182,12 +182,19 @@ export function VocabDrawer({ word, onClose, onUpdated }: VocabDrawerProps) {
               <div className="hanzi" style={{ fontSize: '1.12rem', fontWeight: 500 }}>
                 {word.exampleZh}
               </div>
-              <div className="text-muted" style={{ fontSize: '0.88rem' }}>
-                {word.examplePinyin}
-              </div>
-              <div className="text-subtle" style={{ fontSize: '0.86rem', marginTop: 2 }}>
-                {word.exampleEn}
-              </div>
+              {word.examplePinyin && (
+                <ToneText pinyin={word.examplePinyin} className="vocab-example-py" />
+              )}
+              {word.exampleVi && (
+                <div style={{ fontSize: '0.9rem', fontWeight: 500, color: 'var(--ink-primary)', marginTop: 2 }}>
+                  {word.exampleVi}
+                </div>
+              )}
+              {word.exampleEn && (
+                <div className="text-subtle" style={{ fontSize: '0.82rem', marginTop: 2 }}>
+                  {word.exampleEn}
+                </div>
+              )}
             </div>
           </div>
         )}
