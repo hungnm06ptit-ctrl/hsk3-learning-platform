@@ -57,7 +57,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   const currentTitle =
     routeTitles[location.pathname] ||
-    (location.pathname.startsWith('/lessons/') ? 'Chi tiết bài học HSK 3.0' : 'HánNgữ HSK 3.0');
+    (location.pathname.startsWith('/lessons/') ? 'Chi tiết bài học HSK 3.0' : 'Học HSK');
 
   const groups = ['Học tập', 'Kho kiến thức', 'Ôn luyện & Thi', 'Cá nhân'];
 
@@ -74,8 +74,8 @@ export function Layout({ children }: { children: React.ReactNode }) {
             汉
           </div>
           <div className="brand-meta">
-            <span className="brand-name">HánNgữ HSK 3.0</span>
-            <span className="brand-sub">Trọn bộ HSK 1–4 (2026)</span>
+            <span className="brand-name">Học HSK</span>
+            <span className="brand-sub">HSK 1–4 · 2026</span>
           </div>
         </div>
 

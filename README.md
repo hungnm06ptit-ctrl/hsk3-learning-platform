@@ -1,4 +1,4 @@
-# HánNgữ HSK 3.0 — Nền tảng học trọn bộ HSK 1–4 chuẩn mới (Full-Stack BE + FE)
+# Học HSK — Nền tảng học trọn bộ HSK 1–4 chuẩn 3.0 (Full-Stack BE + FE)
 
 Ứng dụng web full-stack hỗ trợ học toàn diện **HSK 1, HSK 2, HSK 3 và HSK 4 theo chuẩn HSK 3.0 (giáo trình 2025–2026)** với giao diện giấy mực Á Đông dễ nhìn, hỗ trợ chế độ Sáng / Tối dịu mắt, đồng bộ tiến độ thời gian thực qua **Firebase Authentication (Google Sign-In)**, **Firestore Enterprise** và triển khai trên **Google Cloud Run**.
 
